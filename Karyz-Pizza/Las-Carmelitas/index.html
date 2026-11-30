@@ -28,10 +28,9 @@
     text-align:center; padding:3rem 1.5rem 5rem;
     background:
       radial-gradient(ellipse at 30% 30%, rgba(26,46,204,.45) 0%, transparent 60%),
-      radial-gradient(ellipse at 75% 70%, rgba(204,26,26,.3) 0%, transparent 55%),
-      url('https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=1400&q=80') center/cover no-repeat;
+      radial-gradient(ellipse at 75% 70%, rgba(204,26,26,.3) 0%, transparent 55%);
   }
-  .hero::after { content:''; position:absolute; inset:0; background:linear-gradient(to bottom,rgba(5,8,16,.7) 0%,rgba(5,8,16,.94) 100%); z-index:0; }
+  .hero::after { content:''; position:absolute; inset:0; background:linear-gradient(to bottom,rgba(5,8,16,.55) 0%,rgba(5,8,16,.9) 100%); z-index:0; }
   .hero > * { position:relative; z-index:1; }
 
   .logo-wrap { margin-bottom:1rem; }
@@ -678,18 +677,36 @@
   #galeria .sec-title { margin:0 1rem; }
   .gal-track { display:flex; gap:.8rem; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; padding:1.3rem 1rem .4rem; scrollbar-width:none; }
   .gal-track::-webkit-scrollbar { display:none; }
-  .gal-img { display:none; flex:0 0 auto; width:78%; max-width:420px; aspect-ratio:4/3; object-fit:cover; border-radius:16px; scroll-snap-align:center;
-    border:2px solid rgba(245,197,24,.45); box-shadow:0 10px 28px rgba(0,0,0,.5); cursor:zoom-in; background:#0e1428; }
-  .gal-img.ok { display:block; }
+  .gal-item { position:relative; flex:0 0 auto; width:78%; max-width:420px; margin:0; border-radius:16px; overflow:hidden; scroll-snap-align:center;
+    border:2px solid rgba(245,197,24,.45); box-shadow:0 10px 28px rgba(0,0,0,.5); background:#0e1428; }
+  .gal-img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; cursor:zoom-in; }
+  .gal-cap { position:absolute; left:0; right:0; bottom:0; padding:1.6rem .9rem .55rem; text-align:center; pointer-events:none;
+    background:linear-gradient(to bottom, transparent, rgba(5,8,16,.88)); font-family:'Bebas Neue',sans-serif; font-size:1.55rem;
+    letter-spacing:.06em; line-height:1.05; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.8); }
+  .gal-visor { flex-direction:column; gap:10px; }
+  .gal-visor-cap { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; letter-spacing:.06em; color:var(--amarillo); text-align:center; }
   .gal-visor { display:none; position:fixed; inset:0; z-index:3500; background:rgba(0,0,0,.93); align-items:center; justify-content:center; padding:16px; cursor:zoom-out; }
-  .gal-visor img { max-width:100%; max-height:100%; border-radius:12px; }
+  .gal-visor img { max-width:100%; max-height:85%; border-radius:12px; }
   .gal-x { position:absolute; top:14px; right:18px; font-size:1.6rem; color:#fff; font-weight:900; }
+  .hero { overflow:hidden; }
+  .hero-bg { position:fixed; inset:0; z-index:-1; pointer-events:none; background:var(--negro); }
+  .hero { background:transparent !important; }
+  .hero::after { background:linear-gradient(to bottom,rgba(5,8,16,.5) 0%,rgba(5,8,16,.78) 100%) !important; }
+  /* Secciones semitransparentes para que se vean las fotos detrás */
+  #promos, #dosxuno { background:rgba(13,16,32,.84) !important; }
+  #especiales, #antojitos, #galeria { background:rgba(5,8,16,.8) !important; }
+  footer { background:rgba(2,4,8,.92) !important; }
+  .hero-bg .hb { position:absolute; inset:0; background-size:cover; background-position:center 40%; opacity:0; transition:opacity 1.6s ease; transform:scale(1.06); }
+  .hero-bg .hb.on { opacity:1; animation:hbZoom 9s ease-out forwards; }
+  @keyframes hbZoom { from { transform:scale(1.06); } to { transform:scale(1); } }
+  @media (prefers-reduced-motion:reduce) { .hero-bg .hb.on { animation:none; transform:none; } }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><clipPath id="heartClip" clipPathUnits="objectBoundingBox"><path d="M0.5,0.97 C0.12,0.68 0,0.48 0,0.28 C0,0.11 0.12,0 0.27,0 C0.38,0 0.46,0.06 0.5,0.16 C0.54,0.06 0.62,0 0.73,0 C0.88,0 1,0.11 1,0.28 C1,0.48 0.88,0.68 0.5,0.97Z"/></clipPath></svg>
 
 <!-- ══ HERO ══ -->
+<div class="hero-bg" id="heroBg" aria-hidden="true"></div>
 <header class="hero">
   <img class="logo-img" src="LOGO KARY’Z PIZZA.png" alt="Kary'z Pizza" onload="this.classList.add('ok')" onerror="this.remove()">
   <p class="tagline">Sucursal Las Carmelitas · Sabor que enamora</p>
@@ -720,17 +737,53 @@
 
 <!-- ══ GALERÍA ══ (se muestra sola cuando existe al menos una imagen) -->
 <script>
+  // ── FONDO DE LA PORTADA: fotos de la sucursal que cambian solas ──
+  // Archivos: images/fondo-1.webp, fondo-2.webp… (agrega o quita nombres aquí)
+  const FONDOS = ["images/fondo-1.webp", "images/fondo-2.webp", "images/fondo-3.webp", "images/fondo-4.webp"];
+  const FONDO_SEG = 6;   // segundos que dura cada foto
+  (function() {
+    const box = document.getElementById("heroBg"), capas = [];
+    let i = 0;
+    FONDOS.forEach(function(src) {
+      const im = new Image();
+      im.onload = function() {
+        const d = document.createElement("div"); d.className = "hb"; d.style.backgroundImage = "url('" + src + "')";
+        box.appendChild(d); capas.push(d);
+        if (capas.length === 1) d.classList.add("on");
+      };
+      im.src = src;
+    });
+    setInterval(function() {
+      if (capas.length < 2) return;
+      capas[i].classList.remove("on"); i = (i + 1) % capas.length;
+      void capas[i].offsetWidth; capas[i].classList.add("on");
+    }, FONDO_SEG * 1000);
+  })();
+
   // Galería sin límite: carga galeria-1, galeria-2, galeria-3… en orden y se detiene en el primer número que no exista.
   // Para cada número prueba los formatos de GAL_EXT (jpg, png, webp…).
   const GAL_EXT = ["jpg","jpeg","png","webp","gif","avif","JPG","JPEG","PNG","WEBP","GIF","AVIF","heic","HEIC"];
   const GAL_MAX = 200;   // tope de seguridad
+  // NOMBRES DE LA GALERÍA: el 1º es para galeria-1, el 2º para galeria-2, etc.
+  // Deja "" en las fotos que no lleven nombre.
+  const GAL_NOMBRES = [
+    "COMBINADA",   // galeria-1
+    "PASTOR ESPECIAL",   // galeria-2
+    "PEPPERINI",   // galeria-3
+    "HAWAIANA",   // galeria-4
+    "MEXICANA",   // galeria-5
+  ];
   function galCargar(n, k) {
     if (n > GAL_MAX) return;
     const img = new Image();
     img.onload = function() {
-      img.className = "gal-img ok"; img.alt = "Galería " + n;
-      img.onclick = function() { galVer(img); };
-      document.getElementById("galTrack").appendChild(img);
+      const nombre = (GAL_NOMBRES[n - 1] || "").trim();
+      const fig = document.createElement("figure"); fig.className = "gal-item";
+      img.className = "gal-img"; img.alt = nombre || ("Galería " + n);
+      img.onclick = function() { galVer(img, nombre); };
+      fig.appendChild(img);
+      if (nombre) { const cap = document.createElement("figcaption"); cap.className = "gal-cap"; cap.textContent = nombre; fig.appendChild(cap); }
+      document.getElementById("galTrack").appendChild(fig);
       document.getElementById("galeria").hidden = false;
       galCargar(n + 1, 0);
     };
@@ -745,7 +798,7 @@
     </div>
   </div>
 </section>
-<div id="galVisor" class="gal-visor" onclick="this.style.display='none'"><img id="galVisorImg" alt=""><span class="gal-x">✕</span></div>
+<div id="galVisor" class="gal-visor" onclick="this.style.display='none'"><img id="galVisorImg" alt=""><div id="galVisorCap" class="gal-visor-cap"></div><span class="gal-x">✕</span></div>
 
 <!-- ══ PAQUETES ══ -->
 <section id="promos">
@@ -1469,7 +1522,7 @@
 </script>
 <script>
   galCargar(1, 0);
-  function galVer(img) { const v = document.getElementById("galVisor"); document.getElementById("galVisorImg").src = img.src; v.style.display = "flex"; }
+  function galVer(img, nombre) { const v = document.getElementById("galVisor"); document.getElementById("galVisorImg").src = img.src; document.getElementById("galVisorCap").textContent = nombre || ""; v.style.display = "flex"; }
   // Resalta la categoría que se está viendo
   (function() {
     const pills = Array.prototype.slice.call(document.querySelectorAll(".cat-pill"));
