@@ -1,1 +1,1309 @@
-hola mundo
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#262626">
+<meta name="description" content="Pizzas Italianas: pide en línea tus pizzas al 2x1, Mega Pizza, Pizza C4 y paquetes. Servicio a domicilio gratis en Tlalnepantla.">
+<title>Pizzas Italianas · Pedidos en línea</title>
+<link rel="icon" type="image/png" href="images/logo-volante.png" id="icono">
+<link rel="apple-touch-icon" href="images/logo-volante.png" id="iconoApple">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1. VARIABLES DE COLOR (tomadas del volante y del logo)
+   ========================================================= */
+:root{
+  --rojo:#d9142b;        /* rojo principal (letras del logo, franja de precios) */
+  --rojo-osc:#7d0b18;    /* tono oscuro del rojo */
+  --amarillo:#ffb31a;    /* dorado de textos destacados (teléfonos, precios) */
+  --naranja:#f39322;     /* naranja de las franjas del volante */
+  --blanco:#fff;
+  --verde-wa:#25d366;    /* WhatsApp */
+  --azul-gps:#1677c8;    /* botones de GPS y pago con tarjeta */
+  --pizarron:#262626;    /* gris oscuro para fondos de botones */
+  --oswald:'Oswald','Arial Narrow',Arial,sans-serif;
+}
+
+/* =========================================================
+   2. BASE
+   ========================================================= */
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html.bloqueado,html.bloqueado body{overflow:hidden}
+body{
+  margin:0;overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--blanco);
+  background:#0a0a0a;
+}
+
+/* Fondo fijo: fotos del local que se alternan y se acercan despacio (las pone JavaScript) */
+.fondo{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#0b0b0b;pointer-events:none}
+.fondo div{position:absolute;inset:0;background:60% 30%/cover no-repeat;opacity:0;transform:scale(1);transition:opacity 1.8s ease,transform 9s linear}
+.fondo div.activa{opacity:1}
+.fondo div.cerca{transform:scale(1.12)}
+.fondo::after{ /* velo ligero para que el menú se lea bien */
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.3) 40%,rgba(0,0,0,.42)),radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.3));
+}
+@media (prefers-reduced-motion:reduce){.fondo div{transition:none}.fondo div.cerca{transform:none}}
+main{flex:1 0 auto;width:100%;max-width:1200px;margin:0 auto;padding:0 14px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+
+/* =========================================================
+   3. ENCABEZADO
+   ========================================================= */
+.encabezado{
+  position:relative;text-align:center;padding:26px 14px 22px;
+  border-bottom:4px solid var(--rojo);   /* sin fondo propio: se ve la foto de la pizzería */
+}
+.encabezado img{
+  position:relative;z-index:1;display:block;margin:0 auto;width:auto;max-width:96%;max-height:360px;height:auto;
+  filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 8px rgba(0,0,0,.65));
+}
+
+/* =========================================================
+   4. MENÚ DE CATEGORÍAS (sticky)
+   ========================================================= */
+.categorias{
+  position:sticky;top:0;z-index:50;margin-top:26px;background:#141414;border-top:3px solid var(--naranja);border-bottom:3px solid var(--rojo);
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.categorias::-webkit-scrollbar{display:none}
+.categorias ul{display:flex;gap:8px;width:max-content;margin:0 auto;padding:10px 12px;list-style:none}
+.categorias a{
+  display:block;padding:8px 20px;border-radius:999px;background:var(--rojo);border:2px solid var(--blanco);
+  font-family:var(--oswald);text-transform:uppercase;font-size:16px;letter-spacing:.04em;text-decoration:none;white-space:nowrap;
+}
+section{scroll-margin-top:62px;margin:0;padding:34px 0 30px}
+
+/* =========================================================
+   5. RECUADRO DE INFORMACIÓN
+   ========================================================= */
+.info{
+  max-width:620px;margin:22px auto 0;width:calc(100% - 28px);padding:18px 16px;background:#000;border:3px solid var(--rojo);border-radius:10px;
+  text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.55);
+}
+.estado{display:inline-block;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;color:var(--blanco);background:#1f9d4a}
+.estado.cerrado{background:var(--rojo)}
+.envio{
+  margin:12px 0 4px;font-family:var(--oswald);font-weight:700;font-size:clamp(26px,7.6vw,40px);line-height:1.05;text-transform:uppercase;
+  text-shadow:1px 1px 0 var(--rojo),2px 2px 0 var(--rojo),3px 3px 0 var(--rojo),4px 4px 0 var(--rojo-osc),5px 6px 6px rgba(0,0,0,.6);
+}
+.horario{margin:8px 0 6px;color:var(--amarillo);font-family:var(--oswald);font-size:18px;text-transform:uppercase;letter-spacing:.03em}
+.direccion{margin:0;font-size:13px;line-height:1.4}
+.direccion small{display:block;margin-top:3px;font-size:12px;opacity:.85}
+.telefonos{display:flex;gap:8px;margin:14px 0 10px}
+.telefonos a{
+  flex:1 1 0;min-width:0;padding:9px 4px;border-radius:8px;background:var(--pizarron);border:2px solid var(--amarillo);
+  font-family:var(--oswald);font-size:17px;color:var(--amarillo);text-decoration:none;white-space:nowrap;
+}
+.acciones{display:flex;gap:8px}
+.acciones a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:8px;color:#fff;text-decoration:none;font-family:var(--oswald);font-size:18px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.btn-wa{background:var(--verde-wa)}
+.btn-wa svg{width:34px;height:34px}
+
+/* =========================================================
+   6. TÍTULOS DE SECCIÓN (con filo como las letras del logo)
+   ========================================================= */
+.titulo{
+  position:relative;z-index:0;width:fit-content;max-width:100%;margin:0 auto;padding:10px 30px 14px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cg transform='translate%286 7%29 skewX%28-6%29'%3E%3Cpath d='M10,6 L28,5 L46,7 L64,5 L82,4 L100,7 L118,10 L136,10 L154,9 L172,6 L190,8 L208,6 L226,5 L244,5 L262,6 L280,10 L298,10 L316,10 L334,10 L352,5 L370,6 L388,8 L398,8 L396,16 L389,24 L399,32 L399,40 L391,48 L396,56 L393,64 L393,72 L390,71 L372,70 L354,70 L336,75 L318,72 L300,71 L282,72 L264,75 L246,73 L228,75 L210,69 L192,70 L174,72 L156,74 L138,70 L120,72 L102,70 L84,70 L66,72 L48,73 L30,72 L12,73 L5,72 L14,64 L3,56 L6,48 L3,40 L9,32 L4,24 L5,16 L10,8Z' fill='%237d0b18'/%3E%3C/g%3E%3Cg transform='skewX%28-6%29 translate%288 0%29'%3E%3Cpath d='M10,8 L28,9 L46,10 L64,11 L82,9 L100,10 L118,4 L136,7 L154,11 L172,9 L190,10 L208,5 L226,7 L244,6 L262,8 L280,8 L298,4 L316,6 L334,6 L352,10 L370,9 L388,5 L398,8 L399,16 L396,24 L392,32 L400,40 L391,48 L395,56 L396,64 L389,72 L390,70 L372,75 L354,72 L336,75 L318,76 L300,70 L282,75 L264,74 L246,69 L228,70 L210,74 L192,69 L174,72 L156,71 L138,75 L120,69 L102,71 L84,69 L66,70 L48,74 L30,73 L12,75 L7,72 L4,64 L7,56 L10,48 L1,40 L14,32 L0,24 L10,16 L12,8Z' fill='%23111'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat; /* brochazo negro y rojo, se ve sobre cualquier franja */
+text-align:center;font-family:var(--oswald);font-weight:600;text-transform:uppercase;
+  font-size:clamp(30px,8vw,46px);line-height:1.15;letter-spacing:.045em;color:var(--rojo);
+  -webkit-text-stroke:5px #1a0204;paint-order:stroke fill;   /* 2.5 px visibles por fuera */
+}
+.titulo::before{ /* repite el texto con contorno blanco más grueso y sombra */
+  content:attr(data-t);position:absolute;inset:0;z-index:-1;padding:inherit;color:#fff;
+  -webkit-text-stroke:15px #fff;paint-order:stroke fill;filter:drop-shadow(0 5px 3px rgba(0,0,0,.7));
+}
+.subtitulo{width:fit-content;max-width:min(640px,100%);margin:10px auto 18px;padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.62);text-align:center;font-size:15px;line-height:1.45;text-shadow:0 1px 2px #000}
+
+/* =========================================================
+   7. REJILLA Y TARJETAS
+   ========================================================= */
+.rejilla{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.rejilla>.tarjeta{width:calc((100% - 32px)/3)}
+.rejilla.r2x1>.tarjeta{width:calc((100% - 48px)/4)}
+.tarjeta{
+  display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:8px;border:1px solid #333;
+  background:linear-gradient(#111,#000);box-shadow:0 6px 16px rgba(0,0,0,.7),0 0 0 1px rgba(243,147,34,.18);
+}
+.fila{display:flex;align-items:center;gap:10px}
+.nombre{flex:0 1 auto;max-width:36%;margin:0;font-family:var(--oswald);font-weight:600;font-size:20px;line-height:1.1;text-transform:uppercase}
+.desc{flex:1 1 0;min-width:0;margin:0;padding-left:8px;border-left:2px solid var(--rojo);font-size:11.5px;line-height:1.35;color:#d4d4d4}
+.precio{flex:0 0 auto;margin-left:auto;padding:4px 10px;border-radius:999px;background:var(--rojo);border:2px solid var(--blanco);font-family:var(--oswald);font-weight:600;font-size:17px;white-space:nowrap}
+.foto{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:8px;background:radial-gradient(ellipse at center,#3a120c,#0a0a0a 75%)} /* la foto se ve completa, sin recortes */
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.etiquetas li{padding:3px 9px;border-radius:999px;background:#222;border:1px solid #444;font-size:11.5px;color:#e6e6e6}
+.btn{
+  display:block;width:100%;margin-top:auto;padding:11px;border:0;border-radius:8px;background:var(--rojo);color:var(--blanco);
+  font-family:var(--oswald);font-size:17px;text-transform:uppercase;letter-spacing:.04em;
+}
+.btn.amarillo{background:var(--amarillo);color:#1a0a00}
+
+/* Tarjetas compactas del 2x1 */
+.t2x1{gap:8px;padding:12px}
+.t2x1 .fila{justify-content:space-between;gap:6px}
+.t2x1 h3{margin:0;font-family:var(--oswald);font-weight:600;font-size:19px;white-space:nowrap;text-transform:uppercase}
+.t2x1 .precio{font-size:16px;padding:3px 9px;margin-left:0}
+.dibujo{display:flex;justify-content:center;gap:6%;padding:12px 8px;border-radius:8px;background:#1b1b1b}
+.dibujo svg{width:44%;height:auto}
+.medida{margin:0;text-align:center;font-size:12px;color:#cfcfcf}
+
+/* Galería de imágenes: banda que circula sola, fotos en recuadros separados */
+.galeria{padding-top:30px}
+.carrusel{overflow:hidden;margin:0 -14px;padding:8px 0 14px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.pista{display:flex;gap:16px;width:max-content;animation:circular var(--dur,36s) linear infinite}
+.carrusel.pausa .pista{animation-play-state:paused}
+@media (hover:hover){.carrusel:hover .pista{animation-play-state:paused}}
+@keyframes circular{to{transform:translateX(calc(-50% - 8px))}}  /* la lista va duplicada: al llegar a la mitad vuelve sin que se note */
+.pista button{flex:0 0 auto;width:min(74vw,340px);padding:0;border:3px solid var(--blanco);border-radius:12px;overflow:hidden;
+  background:radial-gradient(ellipse at center,#3a120c,#0a0a0a 75%);box-shadow:0 8px 20px rgba(0,0,0,.6)}
+.pista img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;padding:5%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.7))}
+@media (prefers-reduced-motion:reduce){.pista{animation:none}.carrusel{overflow-x:auto}}
+.caja-foto{max-width:960px;background:#000}
+.caja-foto img{display:block;width:100%;max-height:calc(100dvh - 140px);object-fit:contain;background:radial-gradient(ellipse at center,#3a120c,#000 75%)}
+.foto-nav{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:#000}
+.foto-nav button{flex:1 1 0;padding:10px;border-radius:8px;border:1px solid #555;background:#2b2b2b;font-weight:700}
+
+/* Avisos tipo "notice" */
+.notice{padding:9px 12px;border-radius:8px;background:rgba(0,0,0,.6);border:1px solid var(--rojo);color:var(--blanco);font-size:13.5px;line-height:1.4}
+
+/* =========================================================
+   8. PIE DE PÁGINA
+   ========================================================= */
+.pie{
+  position:relative;flex-shrink:0;margin-top:40px;background:#000;color:#9a9a9a;text-align:center;font-size:12.5px;line-height:1.55;
+  padding:20px 14px calc(84px + env(safe-area-inset-bottom));
+}
+.pie::before{ /* orilla rasgada mandarina y roja, como la parte de abajo del volante */
+  content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0,24 L0,10 L24,9 L48,6 L72,16 L96,4 L120,11 L144,17 L168,5 L192,12 L216,13 L240,5 L264,9 L288,14 L312,10 L336,14 L360,6 L384,7 L408,6 L432,11 L456,17 L480,12 L504,15 L528,9 L552,14 L576,5 L600,8 L624,13 L648,14 L672,10 L696,5 L720,8 L744,7 L768,8 L792,15 L816,7 L840,16 L864,16 L888,5 L912,9 L936,11 L960,4 L984,10 L1008,17 L1032,6 L1056,12 L1080,6 L1104,12 L1128,17 L1152,7 L1176,4 L1200,5 L1200,24Z' fill='%23f39322'/%3E%3Cpath d='M0,24 L0,17 L24,16 L48,13 L72,23 L96,11 L120,18 L144,24 L168,12 L192,19 L216,20 L240,12 L264,16 L288,21 L312,17 L336,21 L360,13 L384,14 L408,13 L432,18 L456,24 L480,19 L504,22 L528,16 L552,21 L576,12 L600,15 L624,20 L648,21 L672,17 L696,12 L720,15 L744,14 L768,15 L792,22 L816,14 L840,23 L864,23 L888,12 L912,16 L936,18 L960,11 L984,17 L1008,24 L1032,13 L1056,19 L1080,13 L1104,19 L1128,24 L1152,14 L1176,11 L1200,12 L1200,24Z' fill='%23d9142b'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+}
+.pie p{margin:0 auto;max-width:900px}
+.pie strong{color:var(--amarillo)}
+
+/* =========================================================
+   9. BARRA DEL CARRITO
+   ========================================================= */
+.barra{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;display:block;width:100%;border:0;border-top:3px solid var(--amarillo);
+  background:var(--rojo);padding:14px 12px calc(14px + env(safe-area-inset-bottom));
+  font-family:var(--oswald);font-size:18px;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 -4px 14px rgba(0,0,0,.5);
+}
+.barra b{color:var(--amarillo);font-weight:600}
+
+/* =========================================================
+   10. VENTANAS (sabores y carrito)
+   ========================================================= */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:8px;background:rgba(0,0,0,.72)}
+.caja{
+  display:flex;flex-direction:column;width:100%;max-width:640px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);
+  border-radius:12px;background:#121212;border:2px solid var(--rojo);box-shadow:0 10px 40px rgba(0,0,0,.8);overflow:hidden;
+}
+.caja>*{flex-shrink:0}
+.m-cab{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#000;border-bottom:1px solid #333}
+.m-cab h2{
+  flex:1 1 auto;min-width:0;margin:0;font-family:var(--oswald);font-weight:700;font-size:clamp(20px,6vw,27px);text-transform:uppercase;
+  color:var(--amarillo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:1px 1px 0 var(--rojo-osc),2px 2px 0 var(--rojo-osc),3px 3px 0 var(--rojo-osc);
+}
+.p40{flex:0 0 auto;padding:4px 10px;border-radius:999px;border:2px solid var(--amarillo);background:transparent;font-size:13px;font-weight:700;white-space:nowrap}
+.p40[aria-pressed="true"]{background:var(--amarillo);color:#1a0a00}
+.cerrar{flex:0 0 auto;width:38px;height:38px;border-radius:8px;background:#2b2b2b;border:1px solid #555;font-size:20px;line-height:1}
+.m-cuerpo{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.m-cuerpo>*{flex-shrink:0}
+
+/* Vista gráfica de las pizzas */
+.pizzas{display:flex;justify-content:center;gap:10px}
+.pz{flex:1 1 0;min-width:0;max-width:200px;text-align:center}
+.pizzas.tres .pz{max-width:150px}
+.pz.rect{max-width:420px}
+.pz svg{display:block;width:100%;height:auto}
+.pz svg [data-h]{cursor:pointer}
+.pz-num{margin:4px 0 2px;font-family:var(--oswald);font-size:15px;text-transform:uppercase}
+.opc{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}
+.opc label{display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
+.opc input{width:17px;height:17px;margin:0;accent-color:var(--amarillo)}
+.refresco{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:13.5px}
+.refresco span{font-weight:700}
+.refresco button{padding:6px 11px;border-radius:999px;background:#222;border:2px solid #555;font-size:13px}
+.refresco button[aria-pressed="true"]{border-color:var(--amarillo);background:var(--amarillo);color:#1a0a00;font-weight:700}
+
+/* Lista de sabores con scroll propio */
+.sabores{max-height:46vh;max-height:46dvh;min-height:150px;overflow-y:auto;margin:0;padding:0 4px 0 0;list-style:none;border-top:1px solid #333;border-bottom:1px solid #333;overscroll-behavior:contain}
+.sabores li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #222}
+.sabores li:last-child{border-bottom:0}
+.sabores div{flex:1 1 auto;min-width:0}
+.sabores strong{display:block;font-family:var(--oswald);font-weight:500;font-size:16px;text-transform:uppercase;letter-spacing:.02em}
+.sabores small{display:block;font-size:12px;line-height:1.3;color:#bdbdbd}
+.sabores em{font-style:normal;color:var(--amarillo)}
+.mas{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:0;background:var(--amarillo);color:#1a0a00;font-size:24px;font-weight:700;line-height:1}
+.m-pie{padding:10px 12px 12px;background:#000;border-top:1px solid #333}
+.desglose{margin:0 0 8px;text-align:center;font-size:13.5px;line-height:1.4;color:#e8e8e8}
+.desglose b{color:var(--amarillo);font-size:17px}
+
+/* Carrito */
+.items{margin:0;padding:0;list-style:none}
+.items>li{padding:10px 0;border-bottom:1px solid #2a2a2a}
+.it-fila{display:flex;align-items:center;gap:8px}
+.it-nom{flex:1 1 auto;min-width:0;font-family:var(--oswald);font-size:16px;text-transform:uppercase}
+.it-pre{font-weight:700;color:var(--amarillo);white-space:nowrap}
+.it-det{margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:#cfcfcf}
+.quitar{flex:0 0 auto;width:32px;height:32px;border-radius:8px;border:1px solid #555;background:#2b2b2b;font-size:18px;line-height:1}
+.vacio{text-align:center;color:#aaa;margin:6px 0}
+.confirmar h3{margin:4px 0 10px;text-align:center;font-family:var(--oswald);font-size:22px;text-transform:uppercase;color:var(--amarillo)}
+.btn-gps{display:block;width:100%;padding:12px;border:0;border-radius:8px;background:var(--azul-gps);color:#fff;font-weight:700;font-size:15px}
+.gps-msg{margin:6px 0 0;text-align:center;font-size:13px;color:#cfcfcf}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.campos label{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#ddd}
+.campos label.media{grid-column:auto}
+.campos input,.campos textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#1d1d1d;font-size:16px}
+.campos textarea{min-height:64px;resize:vertical}
+.pagos{display:flex;justify-content:center;gap:6px;margin:16px 0 10px}
+.pagos button{flex:1 1 0;min-width:0;padding:10px 2px;border-radius:8px;border:2px solid #555;background:#222;font-weight:700;font-size:14px;white-space:nowrap}
+.pagos button[aria-pressed="true"]{border-color:var(--amarillo);background:var(--rojo)}
+.panel{display:flex;flex-direction:column;gap:8px}
+.transfer{padding:12px;border-radius:10px;background:#000;border:2px solid var(--amarillo);font-size:14px;line-height:1.6}
+.transfer p{margin:0}
+.btn-copiar{align-self:flex-start;margin-top:6px;padding:8px 14px;border:0;border-radius:8px;background:var(--amarillo);color:#1a0a00;font-weight:700}
+.btn-tarjeta{display:block;padding:11px;border-radius:8px;background:var(--azul-gps);color:#fff;text-align:center;font-weight:700;text-decoration:none}
+.total{margin:16px 0 4px;text-align:center;font-family:var(--oswald);font-size:30px;text-transform:uppercase;color:var(--amarillo)}
+.nota{margin:0 0 12px;text-align:center;font-size:12.5px;color:#bdbdbd}
+.btn-enviar{display:block;width:100%;padding:15px;border:0;border-radius:10px;background:var(--verde-wa);color:#fff;font-family:var(--oswald);font-size:21px;text-transform:uppercase;letter-spacing:.03em}
+.btn-seguir{display:block;width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid #555;background:#222;font-size:15px}
+
+/* Aviso flotante */
+.toast{
+  position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));z-index:200;transform:translateX(-50%);
+  max-width:calc(100% - 24px);padding:10px 16px;border-radius:10px;background:#1f9d4a;color:#fff;font-weight:700;font-size:14px;text-align:center;
+  box-shadow:0 6px 20px rgba(0,0,0,.6);
+}
+.toast.error{background:var(--rojo)}
+html.bloqueado .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))} /* con ventana abierta, arriba para no tapar el total */
+
+/* =========================================================
+   11. CELULAR (menos de 860 px)
+   ========================================================= */
+@media (max-width:859px){
+  .rejilla>.tarjeta{width:100%}
+  .rejilla.r2x1{gap:10px}
+  .rejilla.r2x1>.tarjeta{width:calc((100% - 10px)/2)}
+  .t2x1{padding:10px}
+  .t2x1 h3{font-size:15.5px}
+  .t2x1 .precio{font-size:14px;padding:2px 7px}
+  .t2x1 .btn{font-size:15px;padding:9px 4px}
+  .encabezado{padding:20px 6px 18px}
+  .encabezado img{max-width:100%;max-height:240px}
+}
+@media (max-width:400px){
+  .pagos button{font-size:13px}
+  .opc{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- Fondo fijo con fotos de la pizzería -->
+<div class="fondo" id="fondo" aria-hidden="true"></div>
+
+<!-- ============ ENCABEZADO ============ -->
+<header class="encabezado">
+  <img id="logo" src="images/logo.png" alt="Pizzas Italianas" onerror="this.style.visibility='hidden'">
+</header>
+
+<!-- ============ RECUADRO DE INFORMACIÓN ============ -->
+<div class="info">
+    <span class="estado" id="estado">Abierto ahora</span>
+    <p class="envio">Servicio a domicilio gratis</p>
+    <p class="horario" id="horario"></p>
+    <p class="direccion"><span id="infoDireccion"></span><small id="infoExtra"></small></p>
+    <div class="telefonos" id="telefonos"></div>
+    <div class="acciones">
+      <a class="btn-wa" id="btnWa" href="#" target="_blank" rel="noopener" aria-label="Pedir por WhatsApp" title="Pedir por WhatsApp">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.6 3 15.5c0 2.5.8 4.9 2.1 6.9L3.6 29l6.8-1.7c1.7.8 3.6 1.2 5.6 1.2 7.2 0 13-5.6 13-12.5S23.2 3 16 3z"/><path fill="#25d366" d="M12.2 9.4c-.3-.6-.6-.6-.9-.6h-.8c-.3 0-.7.1-1.1.5-.4.4-1.4 1.4-1.4 3.3s1.4 3.8 1.6 4.1c.2.3 2.8 4.4 6.9 6 3.4 1.3 4.1 1.1 4.8 1 .7-.1 2.4-1 2.7-1.9.3-.9.3-1.8.2-1.9-.1-.2-.4-.3-.8-.5l-2.7-1.3c-.4-.1-.6-.2-.9.2l-1.2 1.5c-.2.3-.4.3-.8.1-.4-.2-1.7-.6-3.2-2-1.2-1-2-2.3-2.2-2.7-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7l-1.2-2.9z"/></svg>
+      </a>
+    </div>
+  </div>
+
+<!-- ============ MENÚ DE CATEGORÍAS ============ -->
+<nav class="categorias" aria-label="Categorías del menú">
+  <ul>
+    <li><a href="#especiales">Pizzas especiales</a></li>
+    <li><a href="#dos-por-uno">2x1</a></li>
+    <li><a href="#paquetes">Paquetes</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ============ GALERÍA DE IMÁGENES ============ -->
+  <section class="galeria" id="galeria" aria-label="Galería de imágenes">
+    <h2 class="titulo" data-t="Galería">Galería</h2>
+    <div class="carrusel" id="galCarrusel">
+      <div class="pista" id="galPista"></div>
+    </div>
+  </section>
+
+  <!-- ============ SECCIONES DEL MENÚ ============ -->
+  <section id="especiales">
+    <h2 class="titulo" data-t="Pizzas especiales">Pizzas especiales</h2>
+    <p class="subtitulo">Con orilla rellena de queso philadelphia y cubierta de ajonjolí. Hasta 4 especialidades en una sola pizza. No aplican al 2x1.</p>
+    <div class="rejilla" id="rejEspeciales"></div>
+  </section>
+
+  <section id="dos-por-uno">
+    <h2 class="titulo" data-t="Italianas al 2x1">Italianas al 2x1</h2>
+    <p class="subtitulo">Llévate 2 pizzas del mismo tamaño y elige el sabor de cada una. Marinera, Tropical y Camarón tienen su propio precio.</p>
+    <div class="rejilla r2x1" id="rej2x1"></div>
+  </section>
+
+  <section id="paquetes">
+    <h2 class="titulo" data-t="Paquetes">Paquetes</h2>
+    <p class="subtitulo">Pizza con refresco de sabor de 2 L a precio especial.</p>
+    <div class="rejilla" id="rejPaquetes"></div>
+  </section>
+</main>
+
+<!-- ============ PIE DE PÁGINA ============ -->
+<footer class="pie">
+  <p>© <span id="anio"></span> <strong id="pieNombre"></strong> — <span id="pieDireccion"></span></p>
+  <p>Precios sujetos a cambio sin previo aviso · Servicio a domicilio sin costo extra</p>
+</footer>
+
+<!-- ============ BARRA DEL CARRITO ============ -->
+<button class="barra" id="barra" type="button">Mi carrito · <span id="barraCant">0 artículos</span> · <b id="barraTotal">$0</b></button>
+
+<!-- ============ VENTANA PARA ELEGIR SABORES ============ -->
+<div class="modal" id="mSabores" hidden>
+  <div class="caja" role="dialog" aria-modal="true" aria-labelledby="mTitulo">
+    <div class="m-cab">
+      <h2 id="mTitulo">Elegir sabores</h2>
+      <button class="p40" id="m40" type="button" aria-pressed="false" hidden>☐ 1 pizza −40%</button>
+      <button class="cerrar" type="button" aria-label="Cerrar" data-cerrar>✕</button>
+    </div>
+    <div class="m-cuerpo">
+      <div class="pizzas" id="mPizzas"></div>
+      <div class="refresco" id="mRefresco" hidden></div>
+      <ul class="sabores" id="mLista"></ul>
+    </div>
+    <div class="m-pie">
+      <p class="desglose" id="mTotal"></p>
+      <button class="btn" id="mAgregar" type="button">Agregar al carrito</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VENTANA DEL CARRITO ============ -->
+<div class="modal" id="mCarrito" hidden>
+  <div class="caja" role="dialog" aria-modal="true" aria-labelledby="cTitulo">
+    <div class="m-cab">
+      <h2 id="cTitulo">Mi carrito</h2>
+      <button class="cerrar" type="button" aria-label="Cerrar" data-cerrar>✕</button>
+    </div>
+    <div class="m-cuerpo">
+      <ul class="items" id="cLista"></ul>
+      <p class="vacio" id="cVacio">Tu carrito está vacío.</p>
+
+      <div class="confirmar">
+        <h3>Confirmar pedido</h3>
+        <button class="btn-gps" id="btnGps" type="button">📍 Compartir ubicación GPS</button>
+        <p class="gps-msg" id="gpsMsg" hidden></p>
+
+        <div class="campos">
+          <label>Nombre completo *<input type="text" id="fNombre" autocomplete="name"></label>
+          <label>Teléfono a 10 dígitos *<input id="fTel" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel"></label>
+          <label>Calle y número *<input type="text" id="fCalle" autocomplete="address-line1"></label>
+          <label>Entre qué calles *<input type="text" id="fEntre"></label>
+          <label>Colonia *<input type="text" id="fColonia"></label>
+          <label class="media">Color de zaguán<input type="text" id="fZaguan"></label>
+          <label class="media">Color de fachada<input type="text" id="fFachada"></label>
+          <label>Notas para la entrega<textarea id="fNotas"></textarea></label>
+        </div>
+
+        <div class="pagos" role="group" aria-label="Forma de pago">
+          <button type="button" data-pago="Efectivo" aria-pressed="true">Efectivo</button>
+          <button type="button" data-pago="Transferencia" aria-pressed="false">Transferencia</button>
+          <button type="button" data-pago="Tarjeta" aria-pressed="false" id="btnPagoTarjeta"></button>
+        </div>
+
+        <div class="panel" id="pEfectivo">
+          <div class="campos"><label><span id="lblEfectivo"></span><input id="fPaga" type="number" inputmode="numeric" min="0" step="1"></label></div>
+          <div class="notice" id="cambioMsg" hidden></div>
+        </div>
+        <div class="panel" id="pTransferencia" hidden>
+          <div class="transfer">
+            <p>🏦 CLABE: <b id="tClabe"></b></p>
+            <p>🏦 <span id="tBanco"></span></p>
+            <p>Por favor enviar captura de tu pago.</p>
+            <button class="btn-copiar" id="btnCopiar" type="button">Copiar CLABE</button>
+          </div>
+        </div>
+        <div class="panel" id="pTarjeta" hidden>
+          <div class="notice" id="tarjetaMsg"></div>
+          <a class="btn-tarjeta" id="btnLinkPago" href="#" target="_blank" rel="noopener" hidden>💳 Pagar con tarjeta (Mercado Pago)</a>
+        </div>
+
+        <p class="total" id="cTotal">Total: $0</p>
+        <p class="nota">Al enviar el pedido se abrirá WhatsApp. Si pagas por transferencia o tarjeta, envía también tu comprobante.</p>
+        <button class="btn-enviar" id="btnEnviar" type="button">Enviar pedido por WhatsApp</button>
+        <button class="btn-seguir" type="button" data-cerrar>Seguir comprando</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VENTANA DE FOTO EN GRANDE ============ -->
+<div class="modal" id="mFoto" hidden>
+  <div class="caja caja-foto" role="dialog" aria-modal="true" aria-label="Foto de la galería">
+    <div class="m-cab"><h2 id="fotoTitulo">Galería</h2><button class="cerrar" type="button" aria-label="Cerrar" data-cerrar>✕</button></div>
+    <img id="fotoGrande" src="images/logo-volante.png" alt="">
+    <div class="foto-nav">
+      <button type="button" id="fotoAnt" aria-label="Foto anterior">‹ Anterior</button>
+      <button type="button" id="fotoSig" aria-label="Foto siguiente">Siguiente ›</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+'use strict';
+/* =========================================================
+   A. DATOS DEL NEGOCIO (cámbialos aquí)
+   ========================================================= */
+const NEGOCIO = 'Pizzas Italianas';                         // nombre del negocio
+const WHATSAPP = '5547764238';                              // WhatsApp que recibe pedidos (10 dígitos, sin 52)
+const TELEFONOS = ['5557181880', '5557181495'];             // teléfonos para llamar
+const DIRECCION = 'Montañita de México Mz. 420 Lt. 4032, esq. Av. Tonatiu, Col. Lázaro Cárdenas 1ra. Sección La Presa, Tlalnepantla, Edo. de Méx.';
+const TEXTO_EXTRA = 'Aceptamos tarjetas de crédito y débito (Visa y Mastercard).'; // PENDIENTE: confirmar texto (¿también transferencia?)
+const CLABE = 'PENDIENTE';                                  // PENDIENTE: CLABE de 18 dígitos
+const BANCO = 'PENDIENTE';                                  // PENDIENTE: nombre del banco
+const TITULAR = 'PENDIENTE';                                // PENDIENTE: titular de la cuenta
+const LINK_PAGO = '';                                       // PENDIENTE: enlace de Mercado Pago (vacío = solo se cobra la comisión)
+const COMISION_TARJETA = 0;                                 // % que se agrega al pagar con tarjeta (0 = sin comisión)
+const CAMBIO_MAX = 50;                                      // cambio máximo que lleva el repartidor (volante)
+const ORILLA = { chica: 20, mediana: 25, grande: 35, familiar: 40 }; // orilla rellena de queso por pizza (volante)
+const MITAD = 10;                                           // PENDIENTE confirmar: costo de mitad y mitad por pizza
+const COCA = 15;                                            // PENDIENTE confirmar: cambio de refresco de sabor 2 L a Coca Cola 1.75 L
+const OFRECE_1PIZZA_40 = false;                             // PENDIENTE: true si el 2x1 se vende también como 1 sola pizza al 40% de descuento
+const ZONA = 'America/Mexico_City';
+// Horario en minutos desde medianoche: 12:00 pm = 12*60 ; 10:30 pm = 22*60+30
+const OPEN_MIN = 12 * 60;
+const CLOSE_MIN = 22 * 60 + 30;
+
+/* =========================================================
+   B. MENÚ (datos del volante)
+   ========================================================= */
+// Tamaños del 2x1. PENDIENTE: confirmar número de rebanadas y medida (cm) de cada tamaño; no vienen en el volante.
+const TAMANOS = {
+  chica:    { nombre: 'Chica',    precio: 199, reb: 6,  cm: '' },
+  mediana:  { nombre: 'Mediana',  precio: 269, reb: 8,  cm: '' },
+  grande:   { nombre: 'Grande',   precio: 329, reb: 8,  cm: '' },
+  familiar: { nombre: 'Familiar', precio: 399, reb: 10, cm: '' }
+};
+
+// Sabores. Los de mariscos traen su propio precio de 2x1 por tamaño.
+const SABORES = [
+  { id: 'costilla',    nombre: 'Costilla',        ing: 'Costilla y salsa BBQ' },
+  { id: 'hawaiana',    nombre: 'Hawaiana',        ing: 'Jamón de pavo, piña y tocino (opcional), cereza' },
+  { id: 'vegetariana', nombre: 'Vegetariana',     ing: 'Pimiento verde, elote, cebolla morada y champiñón' },
+  { id: 'peperoni',    nombre: 'Peperoni',        ing: 'Peperoni y queso' },
+  { id: 'cubana',      nombre: 'Cubana',          ing: 'Pierna, atún, jitomate, rajas, tocino y aguacate' },
+  { id: 'cheese',      nombre: 'Cheese',          ing: '3 quesos: manchego, asadero y mozzarella' },
+  { id: 'champeroni',  nombre: 'Champeroni',      ing: 'Champiñón y peperoni' },
+  { id: 'mexicana',    nombre: 'Mexicana',        ing: 'Pierna, elote, champiñón, cebolla morada y aguacate' },
+  { id: 'combinada',   nombre: 'Combinada',       ing: 'Jamón, salami, pimiento verde, champiñón, cebolla morada y chorizo' },
+  { id: 'ranchera',    nombre: 'Ranchera',        ing: 'Frijol, jalapeño, chorizo y aguacate' },
+  { id: 'cochinita',   nombre: 'Cochinita Pibil', ing: 'Cochinita pibil, cebolla morada y rajas' },
+  { id: 'carnes',      nombre: 'Carnes Frías',    ing: 'Pierna, salami, jamón de pavo, salchicha y peperoni' },
+  { id: 'bbq',         nombre: 'BBQ',             ing: 'Fajitas de pollo, tocino y salsa BBQ' },
+  { id: 'pastor',      nombre: 'Al Pastor',       ing: 'Carne al pastor, piña, cebolla morada y chipotle' },
+  { id: 'suprema',     nombre: 'Suprema',         ing: 'Pierna, frijol, rajas, jitomate, chorizo y aguacate' },
+  { id: 'marinera',    nombre: 'Marinera',        ing: 'Camarón, atún, aceituna, pulpo en su tinta y cebolla', mariscos: { chica: 234, mediana: 335, grande: 375, familiar: 425 } },
+  { id: 'tropical',    nombre: 'Tropical',        ing: 'Camarón y piña',  mariscos: { chica: 225, mediana: 284, grande: 344, familiar: 405 } },
+  { id: 'camaron',     nombre: 'Camarón',         ing: 'Camarón y queso', mariscos: { chica: 225, mediana: 284, grande: 344, familiar: 405 } }
+];
+// PENDIENTE: confirmar si las pizzas especiales aceptan sabores de mariscos (por ahora no se muestran).
+const SIN_MARISCOS = SABORES.filter(s => !s.mariscos).map(s => s.id);
+
+// Pizzas especiales (rectangulares/cuadradas). Incluyen orilla; no llevan mitad ni orilla extra.
+const ESPECIALES = [
+  { id: 'mega', nombre: 'Mega Pizza', precio: 396, img: 'mega-pizza', forma: 'rect', rect: { w: 52, h: 38, cols: 2, rows: 2 },
+    desc: 'Orilla rellena de queso philadelphia y cubierta de ajonjolí. Hasta 4 especialidades. Gratis 1 refresco de sabor de 2 L.',
+    tags: ['38 x 52 cm', '24 rebanadas', '4 especialidades', 'Orilla de queso', 'Refresco 2 L', 'No aplica 2x1'],
+    refresco: true, sabores: SIN_MARISCOS },
+  { id: 'c4', nombre: 'Pizza C4', precio: 319, img: 'pizza-c4', forma: 'rect', rect: { w: 40, h: 40, cols: 2, rows: 2 },
+    desc: 'Orilla rellena de queso philadelphia y cubierta de ajonjolí. Hasta 4 especialidades.',
+    tags: ['40 x 40 cm', '16 rebanadas', '4 especialidades', 'Orilla de queso', 'No aplica 2x1'],
+    refresco: false, sabores: SIN_MARISCOS }
+];
+
+// Paquetes (sabores limitados según el volante).
+const PAQUETES = [
+  { id: 'p1', nombre: 'Paquete 1', precio: 276, img: 'paquete-1', forma: 'circulo', tam: 'familiar', pizzas: 1, orillaIncluida: true,
+    desc: '1 pizza familiar Hawaiana con orilla rellena de queso, más 1 refresco de sabor de 2 L.',
+    tags: ['1 familiar', 'Hawaiana', 'Orilla de queso', 'Refresco 2 L'],
+    directo: ['Hawaiana'] },   // se agrega directo al carrito, sin ventana de sabores
+  { id: 'p2', nombre: 'Paquete 2', precio: 324, img: 'paquete-2', forma: 'circulo', tam: 'grande', pizzas: 2, orillaIncluida: false,
+    desc: '2 pizzas grandes, Hawaiana y Champeroni, más 1 refresco de sabor de 2 L.',
+    tags: ['2 grandes', 'Hawaiana y Champeroni', 'Refresco 2 L'],
+    refresco: false, sabores: ['hawaiana', 'champeroni'], presel: ['hawaiana', 'champeroni'] }
+];
+
+// Productos del 2x1 generados a partir de los tamaños.
+const DOSXUNO = Object.keys(TAMANOS).map(k => ({
+  id: '2x1-' + k, nombre: TAMANOS[k].nombre + ' 2x1', precio: TAMANOS[k].precio, img: '2x1-' + k,
+  forma: 'circulo', tam: k, pizzas: 2, es2x1: true, orillaIncluida: false, refresco: false, sabores: null
+}));
+const PRODUCTOS = {};
+[...ESPECIALES, ...PAQUETES, ...DOSXUNO].forEach(p => { PRODUCTOS[p.id] = p; });
+const SABOR = {};
+SABORES.forEach(s => { SABOR[s.id] = s; });
+
+/* =========================================================
+   C. UTILIDADES
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Math.round(n).toLocaleString('es-MX');
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Ruta de una imagen dentro de images/ (acepta nombres con espacios o acentos)
+const rutaImg = f => 'images/' + encodeURIComponent(f);
+const EXT_IMG = /\.(jpe?g|png|webp|gif|avif)$/i;
+// Nombre "normalizado": sin acentos, minúsculas, sin extensión y con guiones ("Mega Pizza.JPG" -> "mega-pizza")
+const normal = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(EXT_IMG, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const telFmt = t => t.replace(/(\d{2})(\d{4})(\d{4})/, '$1 $2 $3');
+const fmtHora = m => {
+  const h = Math.floor(m / 60) % 24, mi = m % 60, h12 = h % 12 || 12;
+  return h12 + (mi ? ':' + String(mi).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm');
+};
+
+let toastTimer;
+function toast(msg, error) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', !!error);
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+/* =========================================================
+   D. HORARIO ABIERTO / CERRADO (hora de Ciudad de México)
+   ========================================================= */
+function minutosAhora() {
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const v = t => +p.find(x => x.type === t).value;
+  return v('hour') * 60 + v('minute');
+}
+function estaAbierto() {
+  const m = minutosAhora();
+  return CLOSE_MIN > OPEN_MIN ? (m >= OPEN_MIN && m < CLOSE_MIN) : (m >= OPEN_MIN || m < CLOSE_MIN);
+}
+function revisarHorario() {
+  const e = $('estado'), ab = estaAbierto();
+  e.textContent = ab ? 'Abierto ahora' : 'Cerrado · abrimos ' + fmtHora(OPEN_MIN);
+  e.classList.toggle('cerrado', !ab);
+}
+
+/* =========================================================
+   E. DATOS FIJOS EN LA PÁGINA
+   ========================================================= */
+function pintarDatos() {
+  $('horario').textContent = 'Abierto de ' + fmtHora(OPEN_MIN) + ' a ' + fmtHora(CLOSE_MIN); // PENDIENTE: confirmar días que abren
+  $('infoDireccion').textContent = DIRECCION;
+  $('infoExtra').textContent = TEXTO_EXTRA;
+  $('telefonos').innerHTML = TELEFONOS.map(t => `<a href="tel:+52${t}">📞 ${telFmt(t)}</a>`).join('');
+  $('btnWa').href = 'https://wa.me/52' + WHATSAPP + '?text=' + encodeURIComponent('Hola, quiero hacer un pedido.');
+  $('anio').textContent = new Date().getFullYear();
+  $('pieNombre').textContent = NEGOCIO;
+  $('pieDireccion').textContent = DIRECCION;
+  $('btnPagoTarjeta').textContent = 'Tarjeta' + (COMISION_TARJETA ? ' +' + COMISION_TARJETA + '%' : '');
+  $('lblEfectivo').textContent = `¿Con cuánto pagas? (el repartidor no lleva más de ${fmt(CAMBIO_MAX)} de cambio)`;
+  $('tClabe').textContent = /^\d{18}$/.test(CLABE) ? CLABE.replace(/(\d{4})(?=\d)/g, '$1 ') : CLABE;
+  $('tBanco').textContent = `${BANCO} (${TITULAR})`;
+  if (LINK_PAGO) { $('btnLinkPago').href = LINK_PAGO; $('btnLinkPago').hidden = false; }
+}
+
+/* =========================================================
+   F. TARJETAS DEL MENÚ
+   ========================================================= */
+// Dibujo en blanco y negro de una pizza con sus rebanadas
+function svgPizzaBN(reb) {
+  let s = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#d6d6d6" stroke="#222" stroke-width="2"/><circle cx="50" cy="50" r="39" fill="#fff" stroke="#222" stroke-width="2"/>';
+  for (let i = 0; i < reb; i++) {
+    const a = i * 2 * Math.PI / reb, b = (i + .5) * 2 * Math.PI / reb;
+    s += `<line x1="50" y1="50" x2="${(50 + 39 * Math.cos(a)).toFixed(1)}" y2="${(50 + 39 * Math.sin(a)).toFixed(1)}" stroke="#222" stroke-width="1.6"/>`;
+    s += `<circle cx="${(50 + 25 * Math.cos(b)).toFixed(1)}" cy="${(50 + 25 * Math.sin(b)).toFixed(1)}" r="4.2" fill="#111"/>`;
+  }
+  return s + '</svg>';
+}
+function tarjetaNormal(p, amarilla) {
+  return `<article class="tarjeta" data-img="${p.img}">
+    <div class="fila"><h3 class="nombre">${esc(p.nombre)}</h3><p class="desc">${esc(p.desc)}</p><span class="precio">${fmt(p.precio)}</span></div>
+    <div class="foto-slot"></div>
+    <ul class="etiquetas">${p.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <button class="btn${amarilla ? ' amarillo' : ''}" type="button" ${p.directo ? `data-directo="${p.id}">Agregar` : `data-prod="${p.id}">Elegir sabores`}</button>
+  </article>`;
+}
+function tarjeta2x1(p) {
+  const t = TAMANOS[p.tam];
+  return `<article class="tarjeta t2x1" data-img="${p.img}">
+    <div class="fila"><h3>${esc(p.nombre)}</h3><span class="precio">${fmt(p.precio)}</span></div>
+    <div class="foto-slot dibujo">${svgPizzaBN(t.reb)}${svgPizzaBN(t.reb)}</div>
+    <p class="medida">${t.cm ? t.cm + ' cm · ' : ''}${t.reb} rebanadas</p>
+    <button class="btn" type="button" data-prod="${p.id}">Elegir sabores</button>
+  </article>`;
+}
+function pintarMenu() {
+  $('rejEspeciales').innerHTML = ESPECIALES.map(p => tarjetaNormal(p, true)).join('');
+  $('rej2x1').innerHTML = DOSXUNO.map(tarjeta2x1).join('');
+  $('rejPaquetes').innerHTML = PAQUETES.map(p => tarjetaNormal(p, false)).join('');
+}
+
+/* =========================================================
+   G. FOTOS OPCIONALES (images/[nombre].jpg|jpeg|png|webp)
+   ========================================================= */
+const EXTENSIONES = ['jpg', 'jpeg', 'png', 'webp'];
+function ponerFoto(card, src) {
+  const slot = card.querySelector('.foto-slot');
+  slot.className = 'foto-slot';
+  slot.innerHTML = '';
+  const im = document.createElement('img');
+  im.className = 'foto';
+  im.alt = card.querySelector('h3').textContent;
+  im.loading = 'lazy';
+  im.decoding = 'async';
+  im.src = src;
+  slot.appendChild(im);
+}
+// Respaldo sin lista de GitHub: prueba images/[nombre].jpg, .jpeg, .png y .webp
+function buscarFoto(card, i = 0) {
+  if (i >= EXTENSIONES.length) return;           // no hay foto: la tarjeta queda igual
+  const im = new Image();
+  im.onload = () => ponerFoto(card, im.src);
+  im.onerror = () => buscarFoto(card, i + 1);
+  im.src = rutaImg(`${card.dataset.img}.${EXTENSIONES[i]}`);
+}
+function prepararFotos() {
+  const cards = document.querySelectorAll('[data-img]');
+  if (!('IntersectionObserver' in window)) { cards.forEach(c => buscarFoto(c)); return; }
+  const io = new IntersectionObserver(ents => ents.forEach(e => {
+    if (e.isIntersecting) { io.unobserve(e.target); buscarFoto(e.target); }
+  }), { rootMargin: '300px' });
+  cards.forEach(c => io.observe(c));
+}
+
+/* =========================================================
+   H. VENTANAS: abrir / cerrar
+   ========================================================= */
+function abrirModal(m) { m.hidden = false; document.documentElement.classList.add('bloqueado'); }
+function cerrarModal(m) {
+  m.hidden = true;
+  if ([...document.querySelectorAll('.modal')].every(x => x.hidden)) document.documentElement.classList.remove('bloqueado');
+}
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-cerrar]')) cerrarModal(m); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const abierto = [...document.querySelectorAll('.modal')].find(m => !m.hidden);
+  if (abierto) cerrarModal(abierto);
+});
+
+/* =========================================================
+   I. VENTANA PARA ELEGIR SABORES
+   ========================================================= */
+let M = null; // estado de la ventana: { prod, pizzas:[{mitad, orilla, sab:[]}], act:{p,h}, coca, una }
+
+function nuevaPizza(sab) { return { mitad: false, orilla: false, sab: [sab || null] }; }
+function abrirSabores(id) {
+  const p = PRODUCTOS[id];
+  M = { prod: p, act: { p: 0, h: 0 }, coca: false, una: false };
+  if (p.forma === 'rect') {
+    M.pizzas = [{ sab: Array(p.rect.cols * p.rect.rows).fill(null) }];
+  } else {
+    M.pizzas = Array.from({ length: p.pizzas }, (_, i) => nuevaPizza(p.presel && p.presel[i]));
+  }
+  $('mTitulo').textContent = p.nombre;
+  const b40 = $('m40');
+  b40.hidden = !(p.es2x1 && OFRECE_1PIZZA_40);
+  b40.setAttribute('aria-pressed', 'false');
+  b40.textContent = '☐ 1 pizza −40%';
+  pintarLista();
+  M.act = primerVacio() || { p: 0, h: 0 };
+  pintarPizzas();
+  pintarRefresco();
+  pintarTotal();
+  abrirModal($('mSabores'));
+  $('mSabores').querySelector('.m-cuerpo').scrollTop = 0;
+}
+
+// Sabores permitidos para el producto abierto
+function saboresPermitidos() { return M.prod.sabores ? M.prod.sabores.map(id => SABOR[id]) : SABORES; }
+
+function pintarLista() {
+  const tam = M.prod.tam;
+  $('mLista').innerHTML = saboresPermitidos().map(s => `<li>
+      <div><strong>${esc(s.nombre)}</strong><small>${esc(s.ing)}${s.mariscos && M.prod.es2x1 ? ` · <em>2x1 de mariscos ${fmt(s.mariscos[tam])}</em>` : ''}</small></div>
+      <button class="mas" type="button" data-sabor="${s.id}" aria-label="Elegir ${esc(s.nombre)}">+</button></li>`).join('');
+  $('mLista').scrollTop = 0;
+}
+
+// Texto partido en 1 o 2 renglones para el SVG
+function renglones(txt, max) {
+  const w = txt.toUpperCase().split(' ');
+  if (txt.length <= max || w.length === 1) return [txt.toUpperCase()];
+  let a = '', i = 0;
+  while (i < w.length - 1 && (a + ' ' + w[i]).trim().length <= max) a = (a + ' ' + w[i++]).trim();
+  if (!a) a = w[i++];
+  return [a, w.slice(i).join(' ')];
+}
+function textoSVG(txt, x, y, size, color, max) {
+  const r = renglones(txt, max), lh = size * 1.1, y0 = y - (r.length - 1) * lh / 2;
+  return `<text x="${x}" y="${y0}" fill="${color}" font-size="${size}" font-family="Oswald,Arial Narrow,Arial,sans-serif" font-weight="600" text-anchor="middle" dominant-baseline="central" pointer-events="none">${r.map((t, i) => `<tspan x="${x}" y="${(y0 + i * lh).toFixed(1)}">${esc(t)}</tspan>`).join('')}</text>`;
+}
+// Dibuja un espacio (círculo, mitad o cuadro) con su estado
+function espacioSVG(d, p, h, cx, cy, size, max, key) {
+  const s = M.pizzas[p].sab[h], activo = M.act.p === p && M.act.h === h;
+  let out = `<clipPath id="cp${key}"><path d="${d}"/></clipPath>`;
+  out += `<path d="${d}" data-p="${p}" data-h="${h}" fill="${s ? '#f3b02c' : '#6e0f12'}" stroke="#4a2a0c" stroke-width="1"/>`;
+  if (activo) out += `<path d="${d}" fill="none" stroke="#ffe14d" stroke-width="10" clip-path="url(#cp${key})" pointer-events="none"/>`;
+  out += textoSVG(s ? SABOR[s].nombre : 'Elegir', cx, cy, size, s ? '#3a1200' : '#fff', max);
+  return out;
+}
+function svgCirculo(p) {
+  const pz = M.pizzas[p], r = 40;
+  let s = `<svg viewBox="0 0 100 100" role="img" aria-label="Pizza ${p + 1}"><circle cx="50" cy="50" r="48" fill="#c98a3e" stroke="#7a4a18" stroke-width="2"/>`;
+  if (pz.mitad) {
+    s += espacioSVG(`M${50 - r},50 A${r},${r} 0 0 1 ${50 + r},50 Z`, p, 0, 50, 32, 9.5, 11, `${p}a`);
+    s += espacioSVG(`M${50 + r},50 A${r},${r} 0 0 1 ${50 - r},50 Z`, p, 1, 50, 68, 9.5, 11, `${p}b`);
+    s += `<line x1="${50 - r}" y1="50" x2="${50 + r}" y2="50" stroke="#7a4a18" stroke-width="2" pointer-events="none"/>`;
+  } else {
+    s += espacioSVG(`M${50 - r},50 A${r},${r} 0 1 1 ${50 + r},50 A${r},${r} 0 1 1 ${50 - r},50 Z`, p, 0, 50, 50, 12.5, 10, `${p}c`);
+  }
+  return s + '</svg>';
+}
+function svgRect() {
+  const { w, h, cols, rows } = M.prod.rect, W = w * 10, H = h * 10, borde = 26, gap = 6;
+  const cw = (W - 2 * borde - (cols - 1) * gap) / cols, ch = (H - 2 * borde - (rows - 1) * gap) / rows;
+  const fs = Math.min(cw, ch) * .16;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(M.prod.nombre)}"><rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="24" fill="#c98a3e" stroke="#7a4a18" stroke-width="4"/>`;
+  for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
+    const x = borde + c * (cw + gap), y = borde + r * (ch + gap);
+    s += espacioSVG(`M${x},${y}h${cw}v${ch}h${-cw}Z`, 0, i, x + cw / 2, y + ch / 2, fs, 12, 'r' + i);
+  }
+  return s + '</svg>';
+}
+function pintarPizzas() {
+  const p = M.prod, cont = $('mPizzas');
+  cont.classList.toggle('tres', M.pizzas.length >= 3);
+  if (p.forma === 'rect') { cont.innerHTML = `<div class="pz rect">${svgRect()}</div>`; return; }
+  const corto = M.pizzas.length >= 3;
+  const conMitad = p.tam !== 'chica' && saboresPermitidos().length > 1;   // las chicas no tienen mitad y mitad
+  const conOrilla = !p.orillaIncluida;
+  cont.innerHTML = M.pizzas.map((pz, i) => `<div class="pz">${svgCirculo(i)}
+      <p class="pz-num">Pizza ${i + 1}</p>
+      <div class="opc">
+        ${conMitad ? `<label><input type="checkbox" data-opc="mitad" data-i="${i}"${pz.mitad ? ' checked' : ''}>${corto ? 'Mitad' : 'Mitad y mitad'} +${fmt(MITAD)}</label>` : ''}
+        ${conOrilla ? `<label><input type="checkbox" data-opc="orilla" data-i="${i}"${pz.orilla ? ' checked' : ''}>${corto ? 'Orilla' : 'Orilla rellena'} +${fmt(ORILLA[p.tam])}</label>` : ''}
+      </div></div>`).join('');
+}
+function pintarRefresco() {
+  const r = $('mRefresco');
+  r.hidden = !M.prod.refresco;
+  if (r.hidden) return;
+  r.innerHTML = `<span>Refresco 2 L:</span>
+    <button type="button" data-coca="0" aria-pressed="${!M.coca}">Sabor disponible</button>
+    <button type="button" data-coca="1" aria-pressed="${M.coca}">Cambiar a Coca Cola 1.75 L (+${fmt(COCA)})</button>`;
+}
+
+// Calcula precio y desglose del producto abierto
+function calcular() {
+  const p = M.prod, extras = [];
+  let base = p.precio;
+  if (p.es2x1) {
+    // Si hay sabores de mariscos, el 2x1 toma el precio de mariscos más alto
+    const mar = Math.max(base, ...M.pizzas.flatMap(z => z.sab).filter(Boolean).map(id => (SABOR[id].mariscos || {})[p.tam] || 0));
+    const fac = M.una ? .6 : 1;
+    base = Math.round(base * fac);
+    if (mar > p.precio) extras.push({ t: 'Mariscos', v: Math.round(mar * fac) - base });
+  }
+  M.pizzas.forEach((z, i) => {
+    const pre = M.pizzas.length > 1 ? `P${i + 1}: ` : '';
+    if (z.mitad) extras.push({ t: pre + 'Mitad', v: MITAD });
+    if (z.orilla) extras.push({ t: pre + 'Orilla', v: ORILLA[p.tam] });
+  });
+  if (M.coca) extras.push({ t: 'Coca Cola', v: COCA });
+  return { total: base + extras.reduce((a, e) => a + e.v, 0), extras };
+}
+// Nombre y detalles para el carrito (solo cuando todos los sabores están elegidos)
+function detalles() {
+  const p = M.prod;
+  const nombre = p.es2x1 && M.una ? `${TAMANOS[p.tam].nombre} (1 pizza -40%)` : p.nombre;
+  const det = p.forma === 'rect'
+    ? M.pizzas[0].sab.map(id => SABOR[id].nombre)
+    : M.pizzas.map(z => (z.mitad ? `${SABOR[z.sab[0]].nombre} 1/2 ${SABOR[z.sab[1]].nombre}` : SABOR[z.sab[0]].nombre) + (z.orilla ? ' + orilla rellena' : ''));
+  if (M.coca) det.push(`Coca Cola 1.75 L (+${fmt(COCA)})`);
+  return { nombre, det };
+}
+function pintarTotal() {
+  const { total, extras } = calcular();
+  $('mTotal').innerHTML = (extras.length ? esc(extras.map(e => `${e.t} +${fmt(e.v)}`).join(' | ')) + ' → ' : '') + `<b>Total: ${fmt(total)}</b>`;
+}
+
+// Busca el siguiente espacio vacío (desde el activo) y lo vuelve activo
+function espacios() { return M.pizzas.flatMap((z, p) => z.sab.map((_, h) => ({ p, h }))); }
+function siguienteVacio() {
+  const e = espacios(), i0 = e.findIndex(x => x.p === M.act.p && x.h === M.act.h);
+  for (let k = 1; k <= e.length; k++) {
+    const x = e[(i0 + k) % e.length];
+    if (!M.pizzas[x.p].sab[x.h]) { M.act = x; return; }
+  }
+}
+function primerVacio() { return espacios().find(x => !M.pizzas[x.p].sab[x.h]); }
+
+// Eventos de la ventana de sabores
+$('mPizzas').addEventListener('click', e => {
+  const t = e.target.closest('[data-h]');
+  if (!t) return;
+  M.act = { p: +t.dataset.p, h: +t.dataset.h };
+  pintarPizzas();
+});
+$('mPizzas').addEventListener('change', e => {
+  const c = e.target, z = M.pizzas[+c.dataset.i];
+  if (c.dataset.opc === 'mitad') {
+    z.mitad = c.checked;
+    z.sab = c.checked ? [z.sab[0], null] : [z.sab[0]];
+    M.act = { p: +c.dataset.i, h: c.checked && z.sab[0] ? 1 : 0 };
+  } else z.orilla = c.checked;
+  pintarPizzas();
+  pintarTotal();
+});
+$('mLista').addEventListener('click', e => {
+  const b = e.target.closest('[data-sabor]');
+  if (!b) return;
+  M.pizzas[M.act.p].sab[M.act.h] = b.dataset.sabor;
+  siguienteVacio();
+  pintarPizzas();
+  pintarTotal();
+});
+$('mRefresco').addEventListener('click', e => {
+  const b = e.target.closest('[data-coca]');
+  if (!b) return;
+  M.coca = b.dataset.coca === '1';
+  pintarRefresco();
+  pintarTotal();
+});
+$('m40').addEventListener('click', () => {
+  M.una = !M.una;
+  $('m40').setAttribute('aria-pressed', M.una);
+  $('m40').textContent = (M.una ? '☑' : '☐') + ' 1 pizza −40%';
+  M.pizzas = M.una ? [M.pizzas[0]] : [M.pizzas[0], nuevaPizza()];
+  M.act = primerVacio() || { p: 0, h: 0 };
+  pintarPizzas();
+  pintarTotal();
+});
+$('mAgregar').addEventListener('click', () => {
+  const v = primerVacio();
+  if (v) {
+    M.act = v;
+    pintarPizzas();
+    toast(M.prod.forma === 'rect' ? `Elige la especialidad ${v.h + 1}` : `Elige el sabor de la Pizza ${v.p + 1}`, true);
+    return;
+  }
+  const d = detalles();
+  agregar(d.nombre, calcular().total, d.det);
+  cerrarModal($('mSabores'));
+});
+
+/* =========================================================
+   J. CARRITO (se guarda en el navegador)
+   ========================================================= */
+const CLAVE = 'pizzasItalianas_carrito';
+let carrito = [];
+try { carrito = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { carrito = []; }
+if (!Array.isArray(carrito)) carrito = [];
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(carrito)); } catch (e) { /* almacenamiento no disponible */ } }
+
+function agregar(nombre, precio, det) {
+  const key = [nombre, precio, ...det].join('|');
+  const ya = carrito.find(x => x.key === key);
+  if (ya) ya.cant++;
+  else carrito.push({ key, nombre, precio, det, cant: 1 });
+  guardar();
+  pintarCarrito();
+  toast(`${nombre} agregado al carrito`);
+}
+const subtotal = () => carrito.reduce((a, x) => a + x.precio * x.cant, 0);
+let pago = 'Efectivo';
+const comision = () => pago === 'Tarjeta' ? Math.round(subtotal() * COMISION_TARJETA / 100) : 0;
+const totalFinal = () => subtotal() + comision();
+
+function pintarCarrito() {
+  const n = carrito.reduce((a, x) => a + x.cant, 0);
+  $('barraCant').textContent = n + (n === 1 ? ' artículo' : ' artículos');
+  $('barraTotal').textContent = fmt(subtotal());
+  $('cVacio').hidden = carrito.length > 0;
+  $('cLista').innerHTML = carrito.map((x, i) => `<li>
+      <div class="it-fila"><span class="it-nom">${x.cant > 1 ? x.cant + ' x ' : ''}${esc(x.nombre)}</span><span class="it-pre">${fmt(x.precio * x.cant)}</span>
+        <button class="quitar" type="button" data-quitar="${i}" aria-label="Quitar ${esc(x.nombre)} del carrito">✕</button></div>
+      ${x.det.length ? `<ul class="it-det">${x.det.map(d => `<li>• ${esc(d)}</li>`).join('')}</ul>` : ''}</li>`).join('');
+  pintarPago();
+}
+$('cLista').addEventListener('click', e => {
+  const b = e.target.closest('[data-quitar]');
+  if (!b) return;
+  carrito.splice(+b.dataset.quitar, 1);
+  guardar();
+  pintarCarrito();
+});
+$('barra').addEventListener('click', () => { pintarCarrito(); abrirModal($('mCarrito')); });
+
+/* =========================================================
+   K. CONFIRMAR PEDIDO: GPS, forma de pago y total
+   ========================================================= */
+let gps = '';
+$('btnGps').addEventListener('click', () => {
+  const m = $('gpsMsg');
+  m.hidden = false;
+  if (!navigator.geolocation) { m.textContent = 'Tu navegador no permite compartir la ubicación.'; return; }
+  m.textContent = 'Obteniendo ubicación...';
+  navigator.geolocation.getCurrentPosition(
+    pos => { gps = `https://www.google.com/maps?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`; m.textContent = 'Ubicación capturada correctamente.'; },
+    err => { gps = ''; m.textContent = err.code === 1 ? 'No diste permiso para usar tu ubicación. Puedes escribir tu dirección abajo.' : 'No se pudo obtener la ubicación. Intenta de nuevo o escribe tu dirección.'; },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+});
+
+document.querySelector('.pagos').addEventListener('click', e => {
+  const b = e.target.closest('[data-pago]');
+  if (!b) return;
+  pago = b.dataset.pago;
+  pintarPago();
+});
+function pintarPago() {
+  document.querySelectorAll('[data-pago]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pago === pago));
+  $('pEfectivo').hidden = pago !== 'Efectivo';
+  $('pTransferencia').hidden = pago !== 'Transferencia';
+  $('pTarjeta').hidden = pago !== 'Tarjeta';
+  $('tarjetaMsg').hidden = !COMISION_TARJETA;
+  $('tarjetaMsg').textContent = `Al pagar con tarjeta se agrega ${COMISION_TARJETA}% al total (${fmt(subtotal())} + ${fmt(Math.round(subtotal() * COMISION_TARJETA / 100))})`;
+  $('cTotal').textContent = 'Total: ' + fmt(totalFinal());
+  revisarCambio();
+}
+function revisarCambio() {
+  const m = $('cambioMsg'), v = $('fPaga').value, paga = Number(v), tot = totalFinal();
+  if (v === '' || !carrito.length) { m.hidden = true; return; }
+  m.hidden = false;
+  if (paga < tot) m.textContent = `La cantidad es menor al total (${fmt(tot)}).`;
+  else if (paga - tot > CAMBIO_MAX) m.textContent = `Tu cambio sería de ${fmt(paga - tot)}. El repartidor no lleva más de ${fmt(CAMBIO_MAX)} de cambio.`;
+  else m.textContent = `Tu cambio: ${fmt(paga - tot)}`;
+}
+$('fPaga').addEventListener('input', revisarCambio);
+
+$('btnCopiar').addEventListener('click', () => {
+  const b = $('btnCopiar'), txt = CLABE.replace(/\s/g, '');
+  const listo = () => { b.textContent = '¡Copiada!'; setTimeout(() => { b.textContent = 'Copiar CLABE'; }, 2000); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(listo, () => toast('No se pudo copiar. Cópiala a mano.', true));
+  else {
+    const t = document.createElement('textarea');
+    t.value = txt; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); listo(); } catch (e) { toast('No se pudo copiar. Cópiala a mano.', true); }
+    t.remove();
+  }
+});
+
+/* =========================================================
+   L. ENVIAR PEDIDO POR WHATSAPP
+   ========================================================= */
+$('btnEnviar').addEventListener('click', () => {
+  const val = id => $(id).value.trim();
+  if (!carrito.length) return toast('Tu carrito está vacío.', true);
+  if (!estaAbierto()) return toast(`Estamos cerrados. Abrimos de ${fmtHora(OPEN_MIN)} a ${fmtHora(CLOSE_MIN)}.`, true);
+  const oblig = [['fNombre', 'tu nombre completo'], ['fTel', 'tu teléfono'], ['fCalle', 'calle y número'], ['fEntre', 'entre qué calles'], ['fColonia', 'tu colonia']];
+  const falta = oblig.find(([id]) => !val(id));
+  if (falta) { $(falta[0]).focus(); return toast('Escribe ' + falta[1] + '.', true); }
+  const tel = val('fTel').replace(/\D/g, '');
+  if (tel.length !== 10) { $('fTel').focus(); return toast('El teléfono debe tener 10 dígitos.', true); }
+  const tot = totalFinal();
+  if (pago === 'Efectivo') {
+    if (val('fPaga') === '') { $('fPaga').focus(); return toast('Escribe con cuánto pagas.', true); }
+    if (Number(val('fPaga')) < tot) { $('fPaga').focus(); return toast('La cantidad es menor al total.', true); }
+  }
+  const o = id => val(id) || '-';
+  const L = [
+    `*${NEGOCIO.toUpperCase()} - PEDIDO*`,
+    `Cliente: ${val('fNombre')}`,
+    `Teléfono: ${tel}`,
+    `Dirección: ${val('fCalle')}`,
+    `Entre calles: ${val('fEntre')}`,
+    `Colonia: ${val('fColonia')}`,
+    `Zaguán: ${o('fZaguan')} | Fachada: ${o('fFachada')}`,
+    `GPS: ${gps || 'No enviada'}`,
+    `Notas: ${o('fNotas')}`,
+    '----------------'
+  ];
+  carrito.forEach(x => {
+    L.push(`- ${x.cant > 1 ? x.cant + ' x ' : ''}${x.nombre} ${fmt(x.precio * x.cant)}`);
+    x.det.forEach(d => L.push(`   • ${d}`));
+  });
+  L.push('----------------', `Pago: ${pago}`);
+  if (pago === 'Efectivo') L.push(`Paga con: ${fmt(Number(val('fPaga')))} (cambio ${fmt(Number(val('fPaga')) - tot)})`);
+  if (pago === 'Tarjeta' && comision()) L.push(`Comisión tarjeta ${COMISION_TARJETA}%: +${fmt(comision())}`);
+  L.push(`*TOTAL: ${fmt(tot)}*`);
+  if (pago !== 'Efectivo') L.push('Enviaré mi comprobante por este chat.');
+  window.open(`https://wa.me/52${WHATSAPP}?text=${encodeURIComponent(L.join('\n'))}`, '_blank', 'noopener');
+});
+
+/* =========================================================
+   L2. GALERÍA DE IMÁGENES
+   En GitHub Pages la galería muestra sola todas las fotos de images/.
+   Esta lista solo se usa de respaldo (por ejemplo, al abrir el archivo en la compu).
+   ========================================================= */
+const GALERIA = [   // nombres sin extensión: se prueba .jpg, .jpeg, .png, .webp...
+  { img: 'galeria-mega-pizza',   texto: 'Mega Pizza' },
+  { img: 'galeria-al-pastor',    texto: 'Al Pastor' },
+  { img: 'galeria-hawaiana',     texto: 'Hawaiana con orilla rellena de queso' },
+  { img: 'galeria-peperoni',     texto: 'Peperoni' },
+  { img: 'galeria-carnes-frias', texto: 'Carnes Frías' },
+  { img: 'pizza-fondo',          texto: 'Pizza con 4 especialidades' }
+];
+let galFotos = [];
+
+function pintarGaleria(lista) {
+  galFotos = lista.slice();
+  $('galeria').hidden = !galFotos.length;
+  const boton = (g, i, copia) => `<button type="button" data-foto="${i}"${copia ? ' aria-hidden="true" tabindex="-1"' : ` aria-label="Ver foto: ${esc(g.texto)}"`}><img src="${rutaImg(g.img)}" alt="${copia ? '' : esc(g.texto)}" decoding="async"></button>`;
+  // La lista se pone dos veces para que la banda circule sin cortes
+  $('galPista').innerHTML = galFotos.map((g, i) => boton(g, i, false)).join('') + galFotos.map((g, i) => boton(g, i, true)).join('');
+  $('galPista').style.setProperty('--dur', Math.max(galFotos.length, 3) * 6 + 's');
+  // Si una foto no existe, se quita sola (con su copia)
+  $('galPista').querySelectorAll('img').forEach(im => im.addEventListener('error', () => {
+    const i = im.parentElement.dataset.foto;
+    galFotos[i].falta = true;
+    $('galPista').querySelectorAll(`[data-foto="${i}"]`).forEach(b => b.remove());
+    $('galeria').hidden = !$('galPista').children.length;
+  }));
+}
+// Pausa mientras el cliente toca la galería
+let pausaTimer;
+$('galCarrusel').addEventListener('pointerdown', () => { clearTimeout(pausaTimer); $('galCarrusel').classList.add('pausa'); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('galCarrusel').addEventListener(ev, () => {
+  clearTimeout(pausaTimer);
+  pausaTimer = setTimeout(() => $('galCarrusel').classList.remove('pausa'), 1500);
+}));
+
+// Foto en grande
+let fotoActual = 0;
+function verFoto(i, paso = 1) {
+  const n = galFotos.length;
+  for (let k = 0; k < n; k++) {          // salta las fotos que no existen
+    fotoActual = ((i + k * paso) % n + n) % n;
+    if (!galFotos[fotoActual].falta) break;
+  }
+  const g = galFotos[fotoActual];
+  $('fotoGrande').src = rutaImg(g.img);
+  $('fotoGrande').alt = g.texto;
+  $('fotoTitulo').textContent = g.texto;
+}
+$('galPista').addEventListener('click', e => {
+  const b = e.target.closest('[data-foto]');
+  if (!b) return;
+  verFoto(+b.dataset.foto);
+  abrirModal($('mFoto'));
+});
+$('fotoAnt').addEventListener('click', () => verFoto(fotoActual - 1, -1));
+$('fotoSig').addEventListener('click', () => verFoto(fotoActual + 1));
+
+/* =========================================================
+   L3. LOGO, FONDO E IMÁGENES AUTOMÁTICAS
+   En GitHub Pages la página pide a GitHub la lista de archivos de images/
+   y acomoda cada imagen según su nombre (mayúsculas, espacios y acentos dan igual):
+     - "logo..."                                   -> logo y ícono de la pestaña
+     - "fondo...", "local...", "fachada...", "pizzeria..." -> fondo de la página
+     - mismo nombre que una tarjeta (ej. "Mega Pizza.jpg", "2x1 chica.png") -> foto de esa tarjeta
+     - cualquier otra imagen                        -> galería
+   ========================================================= */
+const GITHUB_REPO = '';   // opcional: 'usuario/repositorio' si usas un dominio propio en lugar de usuario.github.io
+const LOGOS = ['logo.png', 'logo.PNG', 'Logo.png', 'LOGO.png', 'logo.webp', 'logo.jpg', 'logo.jpeg', 'logo.JPG', 'logo-volante.png'];
+const FONDOS = ['fondo-1', 'fondo-2', 'fondo-3', 'fondo'];        // respaldo si no hay lista de GitHub (sin extensión)
+const EXT_PRUEBA = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP', ''];
+const NO_USAR = ['pizarron', 'madera', 'logo-hd'];              // imágenes viejas que no se muestran
+
+function ponerLogo(src) {
+  $('logo').src = src;
+  $('logo').style.visibility = '';
+  $('icono').href = src;          // el mismo logo como ícono de la pestaña
+  $('iconoApple').href = src;
+}
+// Respaldo sin lista de GitHub: prueba los nombres de LOGOS en orden
+function cargarLogo(i = 0) {
+  if (i >= LOGOS.length) return;
+  const prueba = new Image();
+  prueba.onload = () => ponerLogo(prueba.src);
+  prueba.onerror = () => cargarLogo(i + 1);
+  prueba.src = rutaImg(LOGOS[i]);
+}
+
+// Fondo: agrega cada foto que sí exista y las va alternando con un acercamiento lento
+let fondoTimer = null;
+function agregarFondo(src) {
+  const cont = $('fondo');
+  const d = document.createElement('div');
+  d.style.backgroundImage = `url("${src}")`;
+  cont.appendChild(d);
+  if (cont.children.length === 1) { d.classList.add('activa'); requestAnimationFrame(() => d.classList.add('cerca')); rotarFondo(); }
+}
+// Con la lista de GitHub: nombres exactos
+function ponerFondos(lista) {
+  lista.forEach(n => {
+    const im = new Image();
+    im.onload = () => agregarFondo(im.src);
+    im.src = rutaImg(n);
+  });
+}
+// Sin lista: prueba cada nombre con varias extensiones (.jpg, .jpeg, .png, .JPG, sin extensión...)
+function buscarFondos(bases) {
+  bases.forEach(base => {
+    const probar = k => {
+      if (k >= EXT_PRUEBA.length) return;
+      const im = new Image();
+      im.onload = () => agregarFondo(im.src);
+      im.onerror = () => probar(k + 1);
+      im.src = rutaImg(EXT_PRUEBA[k] ? `${base}.${EXT_PRUEBA[k]}` : base);
+    };
+    probar(0);
+  });
+}
+function rotarFondo() {
+  if (fondoTimer || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  fondoTimer = setInterval(() => {
+    const ds = [...$('fondo').children];
+    if (!ds.length) return;
+    const i = ds.findIndex(d => d.classList.contains('activa'));
+    if (ds.length === 1) { ds[0].classList.toggle('cerca'); return; }   // una sola foto: se acerca y se aleja
+    const sale = ds[i], entra = ds[(i + 1) % ds.length];
+    entra.classList.remove('cerca');
+    entra.classList.add('activa');
+    void entra.offsetWidth;            // reinicia el acercamiento de la que entra
+    entra.classList.add('cerca');
+    sale.classList.remove('activa');
+    setTimeout(() => sale.classList.remove('cerca'), 2000);
+  }, 9000);
+}
+
+// Pide a GitHub la lista de imágenes de images/ (se guarda 1 minuto para no pedirla a cada rato)
+async function listarImagenes() {
+  const CACHE = 'pizzasItalianas_imagenes';
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CACHE));
+    if (c && Date.now() - c.t < 60000) return c.lista;
+  } catch (e) { /* sin caché */ }
+  const partes = location.pathname.split('/').filter(Boolean);
+  if (partes.length && /\.\w+$/.test(partes[partes.length - 1])) partes.pop();
+  const intentos = [];
+  if (GITHUB_REPO) intentos.push([GITHUB_REPO, partes]);
+  const h = location.hostname.match(/^([\w-]+)\.github\.io$/i);
+  if (h) {
+    if (partes.length) intentos.push([`${h[1]}/${partes[0]}`, partes.slice(1)]);   // página de proyecto: usuario.github.io/repositorio
+    intentos.push([`${h[1]}/${h[0]}`, partes]);                                      // página de usuario: usuario.github.io
+  }
+  for (const [repo, dir] of intentos) {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${repo}/contents/${[...dir, 'images'].map(encodeURIComponent).join('/')}`);
+      if (!r.ok) continue;
+      const lista = (await r.json()).filter(f => f.type === 'file' && (EXT_IMG.test(f.name) || !f.name.includes('.'))).map(f => f.name);
+      try { sessionStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), lista })); } catch (e) { /* sin caché */ }
+      return lista;
+    } catch (e) { /* sin internet o sin permiso: se usa el respaldo */ }
+  }
+  return null;
+}
+
+// Texto de la galería a partir del nombre del archivo ("galeria-al-pastor.webp" -> "Al pastor")
+function textoDe(nombre) {
+  const conocido = GALERIA.find(g => normal(g.img) === normal(nombre));
+  if (conocido) return conocido.texto;
+  const t = nombre.replace(EXT_IMG, '').replace(/[-_]+/g, ' ').replace(/^galer[ií]a\s*/i, '').replace(/\s+/g, ' ').trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : NEGOCIO;
+}
+
+// Acomoda todas las imágenes encontradas en la carpeta
+function aplicarImagenes(lista) {
+  const usadas = new Set();
+  const nombres = lista.filter(n => !NO_USAR.includes(normal(n)));
+  // Logo: primero "logo", luego cualquier "logo...", y al final el del volante
+  const logos = nombres.filter(n => normal(n).startsWith('logo'))
+    .sort((a, b) => (normal(a) === 'logo' ? -1 : normal(b) === 'logo' ? 1 : 0) || (normal(a) === 'logo-volante') - (normal(b) === 'logo-volante'));
+  logos.forEach(n => usadas.add(n));
+  if (logos.length) ponerLogo(rutaImg(logos[0]));
+  // Fondo
+  const fondos = nombres.filter(n => /^(fondo|local|fachada|pizzeria|negocio)/.test(normal(n)))
+    .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+  fondos.forEach(n => usadas.add(n));
+  ponerFondos(fondos);
+  // Fotos de las tarjetas
+  document.querySelectorAll('[data-img]').forEach(card => {
+    const n = nombres.find(x => normal(x) === card.dataset.img);
+    if (n) { ponerFoto(card, rutaImg(n)); usadas.add(n); }
+  });
+  // Galería: las de la lista GALERIA primero y luego todas las demás
+  const orden = n => { const k = GALERIA.findIndex(g => normal(g.img) === normal(n)); return k < 0 ? 999 : k; };
+  const resto = nombres.filter(n => !usadas.has(n))
+    .sort((a, b) => orden(a) - orden(b) || a.localeCompare(b, 'es', { numeric: true }));
+  pintarGaleria(resto.map(n => ({ img: n, texto: textoDe(n) })));
+}
+
+// Sin lista: prueba cada foto de GALERIA con varias extensiones y pinta las que existan
+function buscarGaleria() {
+  const hallados = Array(GALERIA.length).fill(null);
+  let pendientes = GALERIA.length;
+  const listo = () => { if (--pendientes === 0) pintarGaleria(hallados.filter(Boolean)); };
+  GALERIA.forEach((g, i) => {
+    const probar = k => {
+      if (k >= EXT_PRUEBA.length) return listo();
+      const nombre = EXT_PRUEBA[k] ? `${g.img}.${EXT_PRUEBA[k]}` : g.img;
+      const im = new Image();
+      im.onload = () => { hallados[i] = { img: nombre, texto: g.texto }; listo(); };
+      im.onerror = () => probar(k + 1);
+      im.src = rutaImg(nombre);
+    };
+    probar(0);
+  });
+}
+
+async function iniciarImagenes() {
+  const lista = await listarImagenes();
+  if (lista) { aplicarImagenes(lista); return; }
+  // Respaldo: nombres fijos (por ejemplo, al abrir el archivo directo en la compu)
+  cargarLogo();
+  buscarFondos(FONDOS);
+  buscarGaleria();
+  prepararFotos();
+}
+
+/* =========================================================
+   M. INICIO
+   ========================================================= */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-prod]');
+  if (b) abrirSabores(b.dataset.prod);
+  const d = e.target.closest('[data-directo]');   // productos que se agregan sin elegir sabores
+  if (d) { const p = PRODUCTOS[d.dataset.directo]; agregar(p.nombre, p.precio, p.directo); }
+});
+pintarDatos();
+pintarMenu();
+iniciarImagenes();
+pintarCarrito();
+revisarHorario();
+setInterval(revisarHorario, 60000);
+</script>
+</body>
+</html>
