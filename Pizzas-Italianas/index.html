@@ -146,6 +146,9 @@ text-align:center;font-family:var(--oswald);font-weight:600;text-transform:upper
   font-family:var(--oswald);font-size:17px;text-transform:uppercase;letter-spacing:.04em;
 }
 .btn.amarillo{background:var(--amarillo);color:#1a0a00}
+.dos-btn{display:flex;gap:8px;margin-top:auto}
+.dos-btn .btn{flex:1 1 0;min-width:0;padding:11px 4px;white-space:nowrap}
+.btn.otro{background:#2b2b2b;border:2px solid var(--amarillo);color:var(--amarillo)}
 
 /* Tarjetas compactas del 2x1 */
 .t2x1{gap:8px;padding:12px}
@@ -237,7 +240,7 @@ text-align:center;font-family:var(--oswald);font-weight:600;text-transform:upper
 .refresco button[aria-pressed="true"]{border-color:var(--amarillo);background:var(--amarillo);color:#1a0a00;font-weight:700}
 
 /* Lista de sabores con scroll propio */
-.sabores{max-height:46vh;max-height:46dvh;min-height:150px;overflow-y:auto;margin:0;padding:0 4px 0 0;list-style:none;border-top:1px solid #333;border-bottom:1px solid #333;overscroll-behavior:contain}
+.sabores{margin:0;padding:0 4px 6px 0;list-style:none;border-top:1px solid #333;border-bottom:1px solid #333}   /* sin scroll propio: se recorre con el de la ventana y se ven todos los sabores */
 .sabores li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #222}
 .sabores li:last-child{border-bottom:0}
 .sabores div{flex:1 1 auto;min-width:0}
@@ -354,7 +357,7 @@ html.bloqueado .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))} /* 
   <!-- ============ SECCIONES DEL MENÚ ============ -->
   <section id="especiales">
     <h2 class="titulo" data-t="Pizzas especiales">Pizzas especiales</h2>
-    <p class="subtitulo">Con orilla rellena de queso philadelphia y cubierta de ajonjolí. Hasta 4 especialidades en una sola pizza. No aplican al 2x1.</p>
+    <p class="subtitulo">Con orilla rellena de queso philadelphia y cubierta de ajonjolí. Hasta 4 especialidades en una sola pizza. Cuadros de mariscos +$50. No aplican al 2x1.</p>
     <div class="rejilla" id="rejEspeciales"></div>
   </section>
 
@@ -439,7 +442,7 @@ html.bloqueado .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))} /* 
         </div>
         <div class="panel" id="pTransferencia" hidden>
           <div class="transfer">
-            <p>🏦 CLABE: <b id="tClabe"></b></p>
+            <p>🏦 <span id="tTipo">CLABE</span>: <b id="tClabe"></b></p>
             <p>🏦 <span id="tBanco"></span></p>
             <p>Por favor enviar captura de tu pago.</p>
             <button class="btn-copiar" id="btnCopiar" type="button">Copiar CLABE</button>
@@ -483,14 +486,14 @@ const WHATSAPP = '5547764238';                              // WhatsApp que reci
 const TELEFONOS = ['5557181880', '5557181495'];             // teléfonos para llamar
 const DIRECCION = 'Montañita de México Mz. 420 Lt. 4032, esq. Av. Tonatiu, Col. Lázaro Cárdenas 1ra. Sección La Presa, Tlalnepantla, Edo. de Méx.';
 const TEXTO_EXTRA = 'Aceptamos tarjetas de crédito y débito (Visa y Mastercard).'; // PENDIENTE: confirmar texto (¿también transferencia?)
-const CLABE = 'PENDIENTE';                                  // PENDIENTE: CLABE de 18 dígitos
-const BANCO = 'PENDIENTE';                                  // PENDIENTE: nombre del banco
-const TITULAR = 'PENDIENTE';                                // PENDIENTE: titular de la cuenta
+const CUENTA = '127180001566822472';                        // CLABE de 18 dígitos (o tarjeta de 16) para transferencias
+const BANCO = 'Banco Azteca';                               // banco de la cuenta
+const TITULAR = 'Pizzas Italianas';                         // beneficiario de la cuenta
 const LINK_PAGO = '';                                       // PENDIENTE: enlace de Mercado Pago (vacío = solo se cobra la comisión)
-const COMISION_TARJETA = 0;                                 // % que se agrega al pagar con tarjeta (0 = sin comisión)
+const COMISION_TARJETA = 3.5;                               // % que se agrega al total al pagar con tarjeta (0 = sin comisión)
 const CAMBIO_MAX = 50;                                      // cambio máximo que lleva el repartidor (volante)
 const ORILLA = { chica: 20, mediana: 25, grande: 35, familiar: 40 }; // orilla rellena de queso por pizza (volante)
-const MITAD = 10;                                           // PENDIENTE confirmar: costo de mitad y mitad por pizza
+// Mitad y mitad: cuesta lo mismo que la orilla rellena de ese tamaño (ORILLA)
 const COCA = 15;                                            // PENDIENTE confirmar: cambio de refresco de sabor 2 L a Coca Cola 1.75 L
 const OFRECE_1PIZZA_40 = false;                             // PENDIENTE: true si el 2x1 se vende también como 1 sola pizza al 40% de descuento
 const ZONA = 'America/Mexico_City';
@@ -530,31 +533,34 @@ const SABORES = [
   { id: 'tropical',    nombre: 'Tropical',        ing: 'Camarón y piña',  mariscos: { chica: 225, mediana: 284, grande: 344, familiar: 405 } },
   { id: 'camaron',     nombre: 'Camarón',         ing: 'Camarón y queso', mariscos: { chica: 225, mediana: 284, grande: 344, familiar: 405 } }
 ];
-// PENDIENTE: confirmar si las pizzas especiales aceptan sabores de mariscos (por ahora no se muestran).
 const SIN_MARISCOS = SABORES.filter(s => !s.mariscos).map(s => s.id);
+const MARISCOS_CUADRO = 50;   // en Mega Pizza y Pizza C4: extra por cada cuadro de Marinera, Tropical o Camarón
 
 // Pizzas especiales (rectangulares/cuadradas). Incluyen orilla; no llevan mitad ni orilla extra.
 const ESPECIALES = [
   { id: 'mega', nombre: 'Mega Pizza', precio: 396, img: 'mega-pizza', forma: 'rect', rect: { w: 52, h: 38, cols: 2, rows: 2 },
     desc: 'Orilla rellena de queso philadelphia y cubierta de ajonjolí. Hasta 4 especialidades. Gratis 1 refresco de sabor de 2 L.',
     tags: ['38 x 52 cm', '24 rebanadas', '4 especialidades', 'Orilla de queso', 'Refresco 2 L', 'No aplica 2x1'],
-    refresco: true, sabores: SIN_MARISCOS },
+    refresco: false, sabores: null },
   { id: 'c4', nombre: 'Pizza C4', precio: 319, img: 'pizza-c4', forma: 'rect', rect: { w: 40, h: 40, cols: 2, rows: 2 },
     desc: 'Orilla rellena de queso philadelphia y cubierta de ajonjolí. Hasta 4 especialidades.',
     tags: ['40 x 40 cm', '16 rebanadas', '4 especialidades', 'Orilla de queso', 'No aplica 2x1'],
-    refresco: false, sabores: SIN_MARISCOS }
+    refresco: false, sabores: null }
 ];
 
-// Paquetes (sabores limitados según el volante).
+// Paquetes. Cada pizza trae su sabor incluido; cambiarlo por otro cuesta CAMBIO_PAQUETE.
+const CAMBIO_PAQUETE = 30;
 const PAQUETES = [
   { id: 'p1', nombre: 'Paquete 1', precio: 276, img: 'paquete-1', forma: 'circulo', tam: 'familiar', pizzas: 1, orillaIncluida: true,
     desc: '1 pizza familiar Hawaiana con orilla rellena de queso, más 1 refresco de sabor de 2 L.',
     tags: ['1 familiar', 'Hawaiana', 'Orilla de queso', 'Refresco 2 L'],
-    directo: ['Hawaiana'] },   // se agrega directo al carrito, sin ventana de sabores
+    directo: ['Hawaiana'],     // "Agregar" lo mete directo; "Otro sabor" abre la ventana
+    refresco: false, sabores: SIN_MARISCOS, presel: ['hawaiana'] },
   { id: 'p2', nombre: 'Paquete 2', precio: 324, img: 'paquete-2', forma: 'circulo', tam: 'grande', pizzas: 2, orillaIncluida: false,
     desc: '2 pizzas grandes, Hawaiana y Champeroni, más 1 refresco de sabor de 2 L.',
     tags: ['2 grandes', 'Hawaiana y Champeroni', 'Refresco 2 L'],
-    refresco: false, sabores: ['hawaiana', 'champeroni'], presel: ['hawaiana', 'champeroni'] }
+    directo: ['Hawaiana', 'Champeroni'],   // "Agregar" lo mete directo; "Otro sabor" abre la ventana
+    refresco: false, sabores: SIN_MARISCOS, presel: ['hawaiana', 'champeroni'] }
 ];
 
 // Productos del 2x1 generados a partir de los tamaños.
@@ -626,8 +632,10 @@ function pintarDatos() {
   $('pieDireccion').textContent = DIRECCION;
   $('btnPagoTarjeta').textContent = 'Tarjeta' + (COMISION_TARJETA ? ' +' + COMISION_TARJETA + '%' : '');
   $('lblEfectivo').textContent = `¿Con cuánto pagas? (el repartidor no lleva más de ${fmt(CAMBIO_MAX)} de cambio)`;
-  $('tClabe').textContent = /^\d{18}$/.test(CLABE) ? CLABE.replace(/(\d{4})(?=\d)/g, '$1 ') : CLABE;
-  $('tBanco').textContent = `${BANCO} (${TITULAR})`;
+  $('tTipo').textContent = CUENTA.length === 18 ? 'CLABE' : 'Tarjeta';
+  $('tClabe').textContent = CUENTA.replace(/(\d{4})(?=\d)/g, '$1 ');
+  $('tBanco').textContent = BANCO + (TITULAR ? ` · Beneficiario: ${TITULAR}` : '');
+  $('btnCopiar').textContent = CUENTA.length === 18 ? 'Copiar CLABE' : 'Copiar número';
   if (LINK_PAGO) { $('btnLinkPago').href = LINK_PAGO; $('btnLinkPago').hidden = false; }
 }
 
@@ -649,7 +657,9 @@ function tarjetaNormal(p, amarilla) {
     <div class="fila"><h3 class="nombre">${esc(p.nombre)}</h3><p class="desc">${esc(p.desc)}</p><span class="precio">${fmt(p.precio)}</span></div>
     <div class="foto-slot"></div>
     <ul class="etiquetas">${p.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    <button class="btn${amarilla ? ' amarillo' : ''}" type="button" ${p.directo ? `data-directo="${p.id}">Agregar` : `data-prod="${p.id}">Elegir sabores`}</button>
+    ${p.directo
+      ? `<div class="dos-btn"><button class="btn" type="button" data-directo="${p.id}">Agregar</button><button class="btn otro" type="button" data-prod="${p.id}" data-otro="1">Otro sabor +${fmt(CAMBIO_PAQUETE)}</button></div>`
+      : `<button class="btn${amarilla ? ' amarillo' : ''}" type="button" data-prod="${p.id}">Elegir sabores</button>`}
   </article>`;
 }
 function tarjeta2x1(p) {
@@ -722,14 +732,16 @@ document.addEventListener('keydown', e => {
    ========================================================= */
 let M = null; // estado de la ventana: { prod, pizzas:[{mitad, orilla, sab:[]}], act:{p,h}, coca, una }
 
-function nuevaPizza(sab) { return { mitad: false, orilla: false, sab: [sab || null] }; }
-function abrirSabores(id) {
+function nuevaPizza(sab) { return { mitad: false, orilla: false, otro: false, sab: [sab || null] }; }
+function abrirSabores(id, otro) {
   const p = PRODUCTOS[id];
   M = { prod: p, act: { p: 0, h: 0 }, coca: false, una: false };
   if (p.forma === 'rect') {
     M.pizzas = [{ sab: Array(p.rect.cols * p.rect.rows).fill(null) }];
   } else {
     M.pizzas = Array.from({ length: p.pizzas }, (_, i) => nuevaPizza(p.presel && p.presel[i]));
+    // Botón "Otro sabor": con 1 pizza empieza vacía; con 2, el cliente marca cuál cambia
+    if (otro && M.pizzas.length === 1) M.pizzas.forEach(z => { z.otro = true; z.sab = [null]; });
   }
   $('mTitulo').textContent = p.nombre;
   const b40 = $('m40');
@@ -751,7 +763,7 @@ function saboresPermitidos() { return M.prod.sabores ? M.prod.sabores.map(id => 
 function pintarLista() {
   const tam = M.prod.tam;
   $('mLista').innerHTML = saboresPermitidos().map(s => `<li>
-      <div><strong>${esc(s.nombre)}</strong><small>${esc(s.ing)}${s.mariscos && M.prod.es2x1 ? ` · <em>2x1 de mariscos ${fmt(s.mariscos[tam])}</em>` : ''}</small></div>
+      <div><strong>${esc(s.nombre)}</strong><small>${esc(s.ing)}${s.mariscos && M.prod.es2x1 ? ` · <em>2x1 de mariscos ${fmt(s.mariscos[tam])}</em>` : ''}${s.mariscos && M.prod.forma === 'rect' ? ` · <em>+${fmt(MARISCOS_CUADRO)} por cuadro</em>` : ''}</small></div>
       <button class="mas" type="button" data-sabor="${s.id}" aria-label="Elegir ${esc(s.nombre)}">+</button></li>`).join('');
   $('mLista').scrollTop = 0;
 }
@@ -811,8 +823,9 @@ function pintarPizzas() {
   cont.innerHTML = M.pizzas.map((pz, i) => `<div class="pz">${svgCirculo(i)}
       <p class="pz-num">Pizza ${i + 1}</p>
       <div class="opc">
-        ${conMitad ? `<label><input type="checkbox" data-opc="mitad" data-i="${i}"${pz.mitad ? ' checked' : ''}>${corto ? 'Mitad' : 'Mitad y mitad'} +${fmt(MITAD)}</label>` : ''}
+        ${conMitad ? `<label><input type="checkbox" data-opc="mitad" data-i="${i}"${pz.mitad ? ' checked' : ''}>${corto ? 'Mitad' : 'Mitad y mitad'} +${fmt(ORILLA[p.tam])}</label>` : ''}
         ${conOrilla ? `<label><input type="checkbox" data-opc="orilla" data-i="${i}"${pz.orilla ? ' checked' : ''}>${corto ? 'Orilla' : 'Orilla rellena'} +${fmt(ORILLA[p.tam])}</label>` : ''}
+        ${p.presel ? `<label><input type="checkbox" data-opc="otro" data-i="${i}"${pz.otro ? ' checked' : ''}>Otro sabor +${fmt(CAMBIO_PAQUETE)}</label>` : ''}
       </div></div>`).join('');
 }
 function pintarRefresco() {
@@ -835,9 +848,15 @@ function calcular() {
     base = Math.round(base * fac);
     if (mar > p.precio) extras.push({ t: 'Mariscos', v: Math.round(mar * fac) - base });
   }
+  if (p.forma === 'rect') {
+    // Mega y C4: cada cuadro de mariscos cuesta extra
+    const n = M.pizzas[0].sab.filter(id => id && SABOR[id].mariscos).length;
+    if (n) extras.push({ t: `Mariscos x${n}`, v: n * MARISCOS_CUADRO });
+  }
   M.pizzas.forEach((z, i) => {
     const pre = M.pizzas.length > 1 ? `P${i + 1}: ` : '';
-    if (z.mitad) extras.push({ t: pre + 'Mitad', v: MITAD });
+    if (z.otro) extras.push({ t: pre + 'Otro sabor', v: CAMBIO_PAQUETE });
+    if (z.mitad) extras.push({ t: pre + 'Mitad', v: ORILLA[p.tam] });
     if (z.orilla) extras.push({ t: pre + 'Orilla', v: ORILLA[p.tam] });
   });
   if (M.coca) extras.push({ t: 'Coca Cola', v: COCA });
@@ -849,13 +868,21 @@ function detalles() {
   const nombre = p.es2x1 && M.una ? `${TAMANOS[p.tam].nombre} (1 pizza -40%)` : p.nombre;
   const det = p.forma === 'rect'
     ? M.pizzas[0].sab.map(id => SABOR[id].nombre)
-    : M.pizzas.map(z => (z.mitad ? `${SABOR[z.sab[0]].nombre} 1/2 ${SABOR[z.sab[1]].nombre}` : SABOR[z.sab[0]].nombre) + (z.orilla ? ' + orilla rellena' : ''));
+    : M.pizzas.map(z => (z.mitad ? `${SABOR[z.sab[0]].nombre} 1/2 ${SABOR[z.sab[1]].nombre}` : SABOR[z.sab[0]].nombre) + (z.orilla ? ' + orilla rellena' : '') + (z.otro ? ' (otro sabor)' : ''));
   if (M.coca) det.push(`Coca Cola 1.75 L (+${fmt(COCA)})`);
   return { nombre, det };
 }
 function pintarTotal() {
   const { total, extras } = calcular();
   $('mTotal').innerHTML = (extras.length ? esc(extras.map(e => `${e.t} +${fmt(e.v)}`).join(' | ')) + ' → ' : '') + `<b>Total: ${fmt(total)}</b>`;
+}
+
+// Paquetes: si la pizza lleva un sabor distinto al incluido, se cobra "Otro sabor"
+function revisarOtro(i) {
+  const p = M.prod, z = M.pizzas[i];
+  if (!p.presel) return;
+  if (z.sab.some(s => s && s !== p.presel[i])) z.otro = true;
+  else if (z.sab.every(s => s === p.presel[i])) z.otro = false;
 }
 
 // Busca el siguiente espacio vacío (desde el activo) y lo vuelve activo
@@ -878,10 +905,18 @@ $('mPizzas').addEventListener('click', e => {
 });
 $('mPizzas').addEventListener('change', e => {
   const c = e.target, z = M.pizzas[+c.dataset.i];
+  const i = +c.dataset.i;
   if (c.dataset.opc === 'mitad') {
     z.mitad = c.checked;
     z.sab = c.checked ? [z.sab[0], null] : [z.sab[0]];
-    M.act = { p: +c.dataset.i, h: c.checked && z.sab[0] ? 1 : 0 };
+    M.act = { p: i, h: c.checked && z.sab[0] ? 1 : 0 };
+    revisarOtro(i);
+  } else if (c.dataset.opc === 'otro') {
+    // Paquetes: "Otro sabor" deja la pizza vacía para elegir; al quitarlo vuelve el sabor incluido
+    const inc = M.prod.presel[i];
+    z.sab = c.checked ? (z.mitad ? [null, null] : [null]) : (z.mitad ? [inc, inc] : [inc]);
+    z.otro = c.checked;
+    M.act = { p: i, h: 0 };
   } else z.orilla = c.checked;
   pintarPizzas();
   pintarTotal();
@@ -890,6 +925,7 @@ $('mLista').addEventListener('click', e => {
   const b = e.target.closest('[data-sabor]');
   if (!b) return;
   M.pizzas[M.act.p].sab[M.act.h] = b.dataset.sabor;
+  revisarOtro(M.act.p);
   siguienteVacio();
   pintarPizzas();
   pintarTotal();
@@ -943,7 +979,7 @@ function agregar(nombre, precio, det) {
 }
 const subtotal = () => carrito.reduce((a, x) => a + x.precio * x.cant, 0);
 let pago = 'Efectivo';
-const comision = () => pago === 'Tarjeta' ? Math.round(subtotal() * COMISION_TARJETA / 100) : 0;
+const comision = () => pago === 'Tarjeta' ? Math.round(subtotal() * COMISION_TARJETA / 100) : 0;   // se redondea a pesos
 const totalFinal = () => subtotal() + comision();
 
 function pintarCarrito() {
@@ -1009,8 +1045,8 @@ function revisarCambio() {
 $('fPaga').addEventListener('input', revisarCambio);
 
 $('btnCopiar').addEventListener('click', () => {
-  const b = $('btnCopiar'), txt = CLABE.replace(/\s/g, '');
-  const listo = () => { b.textContent = '¡Copiada!'; setTimeout(() => { b.textContent = 'Copiar CLABE'; }, 2000); };
+  const b = $('btnCopiar'), txt = CUENTA.replace(/\s/g, ''), antes = b.textContent;
+  const listo = () => { b.textContent = '¡Copiado!'; setTimeout(() => { b.textContent = antes; }, 2000); };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(listo, () => toast('No se pudo copiar. Cópiala a mano.', true));
   else {
     const t = document.createElement('textarea');
@@ -1073,7 +1109,8 @@ const GALERIA = [   // nombres sin extensión: se prueba .jpg, .jpeg, .png, .web
   { img: 'galeria-hawaiana',     texto: 'Hawaiana con orilla rellena de queso' },
   { img: 'galeria-peperoni',     texto: 'Peperoni' },
   { img: 'galeria-carnes-frias', texto: 'Carnes Frías' },
-  { img: 'pizza-fondo',          texto: 'Pizza con 4 especialidades' }
+  { img: 'pizza-fondo',          texto: 'Pizza con 4 especialidades' },
+  { img: 'galeria-camaron',      texto: 'Camarón' }
 ];
 let galFotos = [];
 
@@ -1294,7 +1331,7 @@ async function iniciarImagenes() {
    ========================================================= */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-prod]');
-  if (b) abrirSabores(b.dataset.prod);
+  if (b) abrirSabores(b.dataset.prod, !!b.dataset.otro);
   const d = e.target.closest('[data-directo]');   // productos que se agregan sin elegir sabores
   if (d) { const p = PRODUCTOS[d.dataset.directo]; agregar(p.nombre, p.precio, p.directo); }
 });
