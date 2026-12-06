@@ -240,7 +240,10 @@ text-align:center;font-family:var(--oswald);font-weight:600;text-transform:upper
 .refresco button[aria-pressed="true"]{border-color:var(--amarillo);background:var(--amarillo);color:#1a0a00;font-weight:700}
 
 /* Lista de sabores con scroll propio */
-.sabores{margin:0;padding:0 4px 6px 0;list-style:none;border-top:1px solid #333;border-bottom:1px solid #333}   /* sin scroll propio: se recorre con el de la ventana y se ven todos los sabores */
+.sabores{margin:0;padding:0 4px 10px 0;list-style:none;border-top:1px solid #333;border-bottom:1px solid #333}
+/* En la ventana de sabores: las pizzas se quedan fijas arriba y solo se desliza la lista de especialidades */
+#mSabores .m-cuerpo{padding-bottom:0}
+#mSabores .sabores{flex:1 1 auto;min-height:150px;overflow-y:auto;overscroll-behavior:contain}
 .sabores li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #222}
 .sabores li:last-child{border-bottom:0}
 .sabores div{flex:1 1 auto;min-width:0}
@@ -357,7 +360,7 @@ html.bloqueado .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))} /* 
   <!-- ============ SECCIONES DEL MENÚ ============ -->
   <section id="especiales">
     <h2 class="titulo" data-t="Pizzas especiales">Pizzas especiales</h2>
-    <p class="subtitulo">Con orilla rellena de queso philadelphia y cubierta de ajonjolí. Hasta 4 especialidades en una sola pizza. Cuadros de mariscos +$50. No aplican al 2x1.</p>
+    <p class="subtitulo">Con orilla rellena de queso philadelphia y cubierta de ajonjolí. Hasta 4 especialidades en una sola pizza. No aplican al 2x1.</p>
     <div class="rejilla" id="rejEspeciales"></div>
   </section>
 
@@ -454,7 +457,7 @@ html.bloqueado .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top))} /* 
         </div>
 
         <p class="total" id="cTotal">Total: $0</p>
-        <p class="nota">Al enviar el pedido se abrirá WhatsApp. Si pagas por transferencia o tarjeta, envía también tu comprobante.</p>
+        <p class="nota">Al enviar el pedido se abrirá WhatsApp. Si pagas por transferencia, envía también tu comprobante.</p>
         <button class="btn-enviar" id="btnEnviar" type="button">Enviar pedido por WhatsApp</button>
         <button class="btn-seguir" type="button" data-cerrar>Seguir comprando</button>
       </div>
@@ -559,7 +562,7 @@ const PAQUETES = [
   { id: 'p2', nombre: 'Paquete 2', precio: 324, img: 'paquete-2', forma: 'circulo', tam: 'grande', pizzas: 2, orillaIncluida: false,
     desc: '2 pizzas grandes, Hawaiana y Champeroni, más 1 refresco de sabor de 2 L.',
     tags: ['2 grandes', 'Hawaiana y Champeroni', 'Refresco 2 L'],
-    directo: ['Hawaiana', 'Champeroni'],   // "Agregar" lo mete directo; "Otro sabor" abre la ventana
+    soloIncluidos: true,   // "Elegir": solo Hawaiana y Champeroni (2 iguales sin costo); "Otro sabor": cualquier sabor +$30
     refresco: false, sabores: SIN_MARISCOS, presel: ['hawaiana', 'champeroni'] }
 ];
 
@@ -634,7 +637,7 @@ function pintarDatos() {
   $('lblEfectivo').textContent = `¿Con cuánto pagas? (el repartidor no lleva más de ${fmt(CAMBIO_MAX)} de cambio)`;
   $('tTipo').textContent = CUENTA.length === 18 ? 'CLABE' : 'Tarjeta';
   $('tClabe').textContent = CUENTA.replace(/(\d{4})(?=\d)/g, '$1 ');
-  $('tBanco').textContent = BANCO + (TITULAR ? ` · Beneficiario: ${TITULAR}` : '');
+  $('tBanco').textContent = BANCO + (TITULAR ? ` · ${TITULAR}` : '');
   $('btnCopiar').textContent = CUENTA.length === 18 ? 'Copiar CLABE' : 'Copiar número';
   if (LINK_PAGO) { $('btnLinkPago').href = LINK_PAGO; $('btnLinkPago').hidden = false; }
 }
@@ -657,8 +660,10 @@ function tarjetaNormal(p, amarilla) {
     <div class="fila"><h3 class="nombre">${esc(p.nombre)}</h3><p class="desc">${esc(p.desc)}</p><span class="precio">${fmt(p.precio)}</span></div>
     <div class="foto-slot"></div>
     <ul class="etiquetas">${p.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    ${p.directo
-      ? `<div class="dos-btn"><button class="btn" type="button" data-directo="${p.id}">Agregar</button><button class="btn otro" type="button" data-prod="${p.id}" data-otro="1">Otro sabor +${fmt(CAMBIO_PAQUETE)}</button></div>`
+    ${p.directo || p.soloIncluidos
+      ? `<div class="dos-btn">${p.directo
+          ? `<button class="btn" type="button" data-directo="${p.id}">Agregar</button>`
+          : `<button class="btn" type="button" data-prod="${p.id}" data-modo="incluidos">Elegir</button>`}<button class="btn otro" type="button" data-prod="${p.id}" data-modo="otro">Otro sabor +${fmt(CAMBIO_PAQUETE)}</button></div>`
       : `<button class="btn${amarilla ? ' amarillo' : ''}" type="button" data-prod="${p.id}">Elegir sabores</button>`}
   </article>`;
 }
@@ -733,15 +738,15 @@ document.addEventListener('keydown', e => {
 let M = null; // estado de la ventana: { prod, pizzas:[{mitad, orilla, sab:[]}], act:{p,h}, coca, una }
 
 function nuevaPizza(sab) { return { mitad: false, orilla: false, otro: false, sab: [sab || null] }; }
-function abrirSabores(id, otro) {
+function abrirSabores(id, modo) {   // modo: '' normal, 'incluidos' (solo sabores del paquete), 'otro' (cambiar sabor +$30)
   const p = PRODUCTOS[id];
-  M = { prod: p, act: { p: 0, h: 0 }, coca: false, una: false };
+  M = { prod: p, modo: modo || '', act: { p: 0, h: 0 }, coca: false, una: false };
   if (p.forma === 'rect') {
     M.pizzas = [{ sab: Array(p.rect.cols * p.rect.rows).fill(null) }];
   } else {
     M.pizzas = Array.from({ length: p.pizzas }, (_, i) => nuevaPizza(p.presel && p.presel[i]));
     // Botón "Otro sabor": con 1 pizza empieza vacía; con 2, el cliente marca cuál cambia
-    if (otro && M.pizzas.length === 1) M.pizzas.forEach(z => { z.otro = true; z.sab = [null]; });
+    if (M.modo === 'otro' && M.pizzas.length === 1) M.pizzas.forEach(z => { z.otro = true; z.sab = [null]; });
   }
   $('mTitulo').textContent = p.nombre;
   const b40 = $('m40');
@@ -758,7 +763,10 @@ function abrirSabores(id, otro) {
 }
 
 // Sabores permitidos para el producto abierto
-function saboresPermitidos() { return M.prod.sabores ? M.prod.sabores.map(id => SABOR[id]) : SABORES; }
+function saboresPermitidos() {
+  if (M.modo === 'incluidos') return [...new Set(M.prod.presel)].map(id => SABOR[id]);   // solo los sabores del paquete
+  return M.prod.sabores ? M.prod.sabores.map(id => SABOR[id]) : SABORES;
+}
 
 function pintarLista() {
   const tam = M.prod.tam;
@@ -825,7 +833,7 @@ function pintarPizzas() {
       <div class="opc">
         ${conMitad ? `<label><input type="checkbox" data-opc="mitad" data-i="${i}"${pz.mitad ? ' checked' : ''}>${corto ? 'Mitad' : 'Mitad y mitad'} +${fmt(ORILLA[p.tam])}</label>` : ''}
         ${conOrilla ? `<label><input type="checkbox" data-opc="orilla" data-i="${i}"${pz.orilla ? ' checked' : ''}>${corto ? 'Orilla' : 'Orilla rellena'} +${fmt(ORILLA[p.tam])}</label>` : ''}
-        ${p.presel ? `<label><input type="checkbox" data-opc="otro" data-i="${i}"${pz.otro ? ' checked' : ''}>Otro sabor +${fmt(CAMBIO_PAQUETE)}</label>` : ''}
+        ${p.presel && M.modo !== 'incluidos' ? `<label><input type="checkbox" data-opc="otro" data-i="${i}"${pz.otro ? ' checked' : ''}>Otro sabor +${fmt(CAMBIO_PAQUETE)}</label>` : ''}
       </div></div>`).join('');
 }
 function pintarRefresco() {
@@ -877,12 +885,14 @@ function pintarTotal() {
   $('mTotal').innerHTML = (extras.length ? esc(extras.map(e => `${e.t} +${fmt(e.v)}`).join(' | ')) + ' → ' : '') + `<b>Total: ${fmt(total)}</b>`;
 }
 
-// Paquetes: si la pizza lleva un sabor distinto al incluido, se cobra "Otro sabor"
+// Paquetes: si la pizza lleva un sabor que no viene en el paquete, se cobra "Otro sabor"
+// (en el Paquete 2, Hawaiana y Champeroni se pueden repetir sin costo)
 function revisarOtro(i) {
   const p = M.prod, z = M.pizzas[i];
   if (!p.presel) return;
-  if (z.sab.some(s => s && s !== p.presel[i])) z.otro = true;
-  else if (z.sab.every(s => s === p.presel[i])) z.otro = false;
+  const incluidos = new Set(p.presel);
+  if (z.sab.some(s => s && !incluidos.has(s))) z.otro = true;
+  else if (z.sab.every(s => incluidos.has(s))) z.otro = false;
 }
 
 // Busca el siguiente espacio vacío (desde el activo) y lo vuelve activo
@@ -1029,8 +1039,7 @@ function pintarPago() {
   $('pEfectivo').hidden = pago !== 'Efectivo';
   $('pTransferencia').hidden = pago !== 'Transferencia';
   $('pTarjeta').hidden = pago !== 'Tarjeta';
-  $('tarjetaMsg').hidden = !COMISION_TARJETA;
-  $('tarjetaMsg').textContent = `Al pagar con tarjeta se agrega ${COMISION_TARJETA}% al total (${fmt(subtotal())} + ${fmt(Math.round(subtotal() * COMISION_TARJETA / 100))})`;
+  $('tarjetaMsg').textContent = '💳 Llevaremos la terminal.';
   $('cTotal').textContent = 'Total: ' + fmt(totalFinal());
   revisarCambio();
 }
@@ -1092,9 +1101,10 @@ $('btnEnviar').addEventListener('click', () => {
   });
   L.push('----------------', `Pago: ${pago}`);
   if (pago === 'Efectivo') L.push(`Paga con: ${fmt(Number(val('fPaga')))} (cambio ${fmt(Number(val('fPaga')) - tot)})`);
+  if (pago === 'Tarjeta') L.push('*LLEVAR TERMINAL*');
   if (pago === 'Tarjeta' && comision()) L.push(`Comisión tarjeta ${COMISION_TARJETA}%: +${fmt(comision())}`);
   L.push(`*TOTAL: ${fmt(tot)}*`);
-  if (pago !== 'Efectivo') L.push('Enviaré mi comprobante por este chat.');
+  if (pago === 'Transferencia') L.push('Enviaré mi comprobante por este chat.');
   window.open(`https://wa.me/52${WHATSAPP}?text=${encodeURIComponent(L.join('\n'))}`, '_blank', 'noopener');
 });
 
@@ -1331,7 +1341,7 @@ async function iniciarImagenes() {
    ========================================================= */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-prod]');
-  if (b) abrirSabores(b.dataset.prod, !!b.dataset.otro);
+  if (b) abrirSabores(b.dataset.prod, b.dataset.modo);
   const d = e.target.closest('[data-directo]');   // productos que se agregan sin elegir sabores
   if (d) { const p = PRODUCTOS[d.dataset.directo]; agregar(p.nombre, p.precio, p.directo); }
 });
