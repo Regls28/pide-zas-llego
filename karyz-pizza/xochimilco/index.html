@@ -908,10 +908,10 @@
     document.getElementById("pickerModal").style.display = "block";
   }
 
-  const PKG_OPTS = {"PAQUETE 2 - SUPER KARY'Z":{mitad:true,orilla:35}, "PAQUETE 3 - FAMILIAR DE DEDOS":{mitad:true,orilla:0}, "PAQUETE 4 - PIZZA DE CORAZÓN":{mitad:true,orilla:0}};
+  const PKG_OPTS = {"PAQUETE 2 - SUPER KARY'Z":{mitad:true,orilla:35}, "PAQUETE 3 - FAMILIAR DE DEDOS":{mitad:true,orilla:0,prem:15}, "PAQUETE 4 - PIZZA DE CORAZÓN":{mitad:true,orilla:0,prem:15}};  // prem = extra si eligen una especialidad Premium
   function openPickerRect(type, limit, price, details, allowPrem) {
     const opts = PKG_OPTS[type] || null;
-    currentPicker = { secs: /RECTANGULAR|BARRA/.test(type), opts: opts, type: type, mode: (opts && opts.mitad) ? "normal" : "rect", shape: (/RECTANGULAR|BARRA/.test(type) ? "rect" : /CORAZ/.test(type) ? "heart" : "circle"), basePrice: price, details: details || [], limit: limit, allowPrem: !!allowPrem };
+    currentPicker = { secs: /RECTANGULAR|BARRA/.test(type), opts: opts, type: type, mode: (opts && opts.mitad) ? "normal" : "rect", shape: (/RECTANGULAR|BARRA/.test(type) ? "rect" : /CORAZ/.test(type) ? "heart" : "circle"), basePrice: price, details: details || [], limit: limit, allowPrem: !!allowPrem || !!(opts && opts.prem) };
     makeSlots(limit);
     document.getElementById("pickerTitle").innerText = type;
     document.getElementById("pickerSubtitle").innerText = limit === 1 ? "Elige tu especialidad." : "Elige el sabor de cada una de las " + limit + " estaciones.";
@@ -1064,7 +1064,13 @@
   const SEC_EXTRA = {0:0, 1:0, 2:15, 3:20, 4:25, 5:30};  // 0 sencilla, 1 normal, 2 premium, 3 sencilla mariscos, 4 tropical, 5 marinera
   function secExtra(name) { return SEC_EXTRA[rankOf(name)] || 0; }
   function secTotal() { return (currentPicker && currentPicker.secs) ? slots.reduce(function(a, sl) { return a + (sl.sabor1 ? secExtra(sl.sabor1) : 0); }, 0) : 0; }
+  function premExtra(slot) {
+    if (!currentPicker || currentPicker.tiered || !currentPicker.opts || !currentPicker.opts.prem) return 0;
+    const isP = function(n) { return n && ((ALL.find(function(x) { return x.n === n; }) || {}).g === "prem"); };
+    return (isP(slot.sabor1) || (slot.mitad && isP(slot.sabor2))) ? currentPicker.opts.prem : 0;
+  }
   function rowHtml(item, cls, price) {
+    if (!price && currentPicker && !currentPicker.tiered && currentPicker.opts && currentPicker.opts.prem && item.g === "prem") return '<div class="option-row ' + cls + '"><div><strong>' + item.n + '</strong><small>' + item.i + '</small><span class="tier-price ' + cls + '">Premium +' + money(currentPicker.opts.prem) + '</span></div><button class="flavor-btn" onclick="selectFlavor(&quot;' + item.n + '&quot;)">+</button></div>';
     if (!price && currentPicker && currentPicker.secs && secExtra(item.n)) return '<div class="option-row ' + cls + '"><div><strong>' + item.n + '</strong><small>' + item.i + '</small><span class="tier-price ' + cls + '">+' + money(secExtra(item.n)) + ' por sección</span></div><button class="flavor-btn" onclick="selectFlavor(&quot;' + item.n + '&quot;)">+</button></div>';
     return '<div class="option-row ' + cls + '"><div><strong>' + item.n + '</strong><small>' + item.i + '</small>' + (price ? '<span class="tier-price ' + cls + '">2x1 ' + money(price) + '</span>' : '') + '</div><button class="flavor-btn" onclick="selectFlavor(&quot;' + item.n + '&quot;)">+</button></div>';
   }
@@ -1101,7 +1107,7 @@
   function calculatePickerTotal() {
     if (!currentPicker) return 0;
     if (currentPicker.tiered) return tierPrice(currentPicker.size, currentRank()) + extrasTotal() + optTotal();
-    let total = currentPicker.basePrice + secTotal();
+    let total = currentPicker.basePrice + secTotal() + slots.reduce(function(a, sl) { return a + premExtra(sl); }, 0);
     if (currentPicker.opts && currentPicker.opts.orilla) slots.forEach(function(sl) { if (sl.orilla) total += currentPicker.opts.orilla; });
     if (currentPicker.mode === "normal") {
       slots.forEach(function(slot) { if (slot.mitad) total += MITAD_EXTRA; });
@@ -1120,6 +1126,7 @@
         const label = currentPicker.limit > 1 ? "P" + (index + 1) + ": " : "";
         if (slot.mitad) parts.push(label + "Mitad +$" + MITAD_EXTRA);
         if (slot.orilla && currentPicker.opts) parts.push(label + "Orilla +$" + currentPicker.opts.orilla);
+        if (premExtra(slot)) parts.push(label + "Premium +$" + premExtra(slot));
       });
     }
     return (parts.length ? parts.join(" | ") + " -> " : "") + "Total: " + money(calculatePickerTotal());
@@ -1136,6 +1143,7 @@
       let desc = currentPicker.limit > 1 ? (currentPicker.mode === "rect" ? "Estación " : "Pizza ") + (index + 1) + ": " : "";
       desc += slot.mitad ? slot.sabor1 + " / " + slot.sabor2 + " (1/2 y 1/2)" : slot.sabor1;
       if (slot.mitad) desc += " +$" + MITAD_EXTRA;
+      if (premExtra(slot)) desc += " +$" + premExtra(slot) + " premium";
       if (currentPicker.secs && secExtra(slot.sabor1)) desc += " +$" + secExtra(slot.sabor1);
       if (slot.orilla) desc += " + Orilla de queso $" + (currentPicker.tiered ? ORILLA[currentPicker.size] : currentPicker.opts.orilla);
       if (slot.extras && slot.extras.length) desc += " + extras: " + slot.extras.join(", ") + " (+$" + extraCost(slot) + ")";
