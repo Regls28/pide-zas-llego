@@ -116,7 +116,8 @@ section{scroll-margin-top:72px; margin-top:38px}
 .info-addr{font-size:13px; line-height:1.45; margin:0 0 12px; color:#eee}
 .phones{display:flex; gap:8px; justify-content:center; margin-bottom:10px}
 .phones a{ flex:1 1 0; min-width:0; text-decoration:none; white-space:nowrap; background:var(--rojo); border:2px solid var(--blanco); border-radius:8px; padding:9px 4px; font-family:var(--titulos); font-weight:600; font-size:clamp(15px,4.6vw,20px); }
-.btn-wa{ display:block; width:100%; text-decoration:none; background:var(--wa); color:#05351a; border-radius:8px; padding:12px; font-family:var(--titulos); font-weight:700; text-transform:uppercase; font-size:19px; letter-spacing:.03em; }
+.btn-wa{ display:flex; align-items:center; justify-content:center; gap:9px; width:100%; text-decoration:none; background:var(--wa); color:#05351a; border-radius:8px; padding:12px; font-family:var(--titulos); font-weight:700; text-transform:uppercase; font-size:19px; letter-spacing:.03em; }
+.btn-wa svg{width:26px;height:26px;flex:0 0 auto;fill:#05351a}
 
 /* =========================================================
    7. TARJETAS DE PRODUCTO
@@ -319,7 +320,10 @@ textarea{min-height:64px;resize:vertical}
       <a href="tel:+525589465579">📞 55 8946 5579</a>
       <a href="tel:+525589465583">📞 55 8946 5583</a>
     </div>
-    <a class="btn-wa" id="info-wa" href="https://wa.me/525588183879" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn-wa" id="info-wa" href="https://wa.me/525588183879" target="_blank" rel="noopener">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.001 3C9.374 3 4 8.373 4 15c0 2.252.62 4.36 1.697 6.163L4 29l8.03-1.653A11.94 11.94 0 0 0 16.001 27C22.627 27 28 21.627 28 15S22.627 3 16.001 3zm0 2c5.523 0 10 4.477 10 10s-4.477 10-10 10c-1.753 0-3.4-.454-4.83-1.25l-.346-.192-4.77.982.99-4.64-.207-.36A9.955 9.955 0 0 1 6 15c0-5.523 4.478-10 10.001-10zm-3.61 5.36c-.207 0-.543.078-.827.39-.284.312-1.086 1.06-1.086 2.588 0 1.527 1.112 3.003 1.267 3.212.155.208 2.155 3.46 5.34 4.71 2.646 1.04 3.185.834 3.76.782.575-.052 1.855-.757 2.117-1.489.26-.73.26-1.357.182-1.49-.078-.13-.284-.208-.593-.364-.31-.156-1.855-.916-2.143-1.02-.287-.104-.496-.156-.704.156-.207.312-.805 1.02-.987 1.228-.182.208-.363.234-.673.078-.31-.156-1.31-.483-2.497-1.541-.923-.822-1.547-1.839-1.729-2.151-.182-.312-.02-.48.137-.636.14-.14.31-.364.465-.546.155-.182.207-.312.31-.52.104-.208.052-.39-.026-.546-.078-.156-.704-1.71-.966-2.34-.254-.611-.513-.528-.704-.537z"/></svg>
+      <span>WhatsApp: 55 8818 3879</span>
+    </a>
   </div>
 
   <!-- ===================== SECCIONES DEL MENÚ ===================== -->
@@ -503,15 +507,15 @@ const PRODUCTOS = [
   { id: "mega", sec: "especiales", nombre: "Pizza Mega", precio: 400, img: "mega", estilo: "gold", boton: "Elegir sabores",
     desc: "Pizza rectangular de 4 especialidades con orilla rellena de queso crema y cubierta de ajonjolí + 1 refresco de 2 L.",
     pills: ["38 x 52 cm", "24 rebanadas", "4 sabores", "Orilla de queso", "Refresco incluido"],
-    cfg: { forma: "c4", n: 4, refresco: "cambio" } },
+    cfg: { forma: "c4", n: 4 } },
   { id: "cuadrada", sec: "especiales", nombre: "Pizza Cuadrada", precio: 350, img: "cuadrada", estilo: "gold", boton: "Elegir sabores",
     desc: "Pizza cuadrada de 4 especialidades con orilla rellena de queso crema y cubierta de ajonjolí + 1 refresco de 2 L.",
     pills: ["40 x 40 cm", "16 rebanadas", "4 sabores", "Orilla de queso", "Refresco incluido"],
-    cfg: { forma: "cuadrada", n: 4, refresco: "cambio" } },
+    cfg: { forma: "cuadrada", n: 4 } },
   { id: "barra", sec: "especiales", nombre: "Pizza Barra", precio: 260, img: "barra", estilo: "gold", boton: "Elegir sabores",
     desc: "Pizza rectangular de 2 especialidades con orilla rellena de queso crema y cubierta de ajonjolí + 1 refresco de 2 L.",
     pills: ["20 x 52 cm", "12 rebanadas", "2 sabores", "Orilla de queso", "Refresco incluido"],
-    cfg: { forma: "c2", n: 2, refresco: "cambio" } },
+    cfg: { forma: "c2", n: 2 } },
   { id: "corazon", sec: "especiales", nombre: "Corazón", img: "corazon", boton: "Elegir sabor",
     desc: "Pizza en forma de corazón, de cualquier especialidad, con orilla rellena de queso crema y cubierta de ajonjolí + 2 refrescos de lata Red Cola o Jarritos.",
     pills: ["Orilla de queso", "+2 refrescos de lata"],
@@ -521,13 +525,13 @@ const PRODUCTOS = [
     ] },
 
   { id: "ch", sec: "dosxuno", nombre: "Chica", rebanadas: 6, info: "6 rebanadas", precio: 200, img: "2x1-chica", boton: "Elegir sabores",
-    cfg: { forma: "redonda", n: 2, tam: "ch", mitad: true, orilla: true, una: true } },
+    cfg: { forma: "redonda", n: 2, tam: "ch", orilla: true, una: true } },
   { id: "med", sec: "dosxuno", nombre: "Mediana", rebanadas: 8, info: "8 rebanadas", precio: 270, img: "2x1-mediana", boton: "Elegir sabores",
     cfg: { forma: "redonda", n: 2, tam: "med", mitad: true, orilla: true, una: true } },
   { id: "gde", sec: "dosxuno", nombre: "Grande", rebanadas: 8, info: "8 rebanadas", precio: 350, img: "2x1-grande", boton: "Elegir sabores",
     cfg: { forma: "redonda", n: 2, tam: "gde", mitad: true, orilla: true, una: true } },
   { id: "fam", sec: "dosxuno", nombre: "Familiar", rebanadas: 12, info: "12 rebanadas + refresco 2 L", precio: 420, img: "2x1-familiar", boton: "Elegir sabores",
-    cfg: { forma: "redonda", n: 2, tam: "fam", mitad: true, orilla: true, una: true, refresco: "cambio" } },
+    cfg: { forma: "redonda", n: 2, tam: "fam", mitad: true, orilla: true, una: true } },
 
   { id: "promo", sec: "promociones", nombre: "Hawaiana o Pepperoni", img: "promo-orilla", boton: "Elegir sabor",
     desc: "Pizza de orilla rellena de queso y cubierta de ajonjolí, sabor Hawaiana o Pepperoni.", pills: ["Orilla de queso"],
@@ -538,22 +542,22 @@ const PRODUCTOS = [
   { id: "paquete1", sec: "promociones", nombre: "Paquete 1", img: "paquete1", boton: "Elegir sabores",
     desc: "2 pizzas Hawaianas + 1 refresco de 2 L de sabor.", pills: ["2 pizzas Hawaianas", "Refresco 2 L"],
     variantes: [
-      { id: "p1g", talla: "Grande", precio: 340, cfg: { forma: "redonda", n: 2, tam: "gde", mitad: true, orilla: true, refresco: "cambio", sabores: [porNombre("Hawaiana")] } },
-      { id: "p1f", talla: "Familiar", precio: 400, cfg: { forma: "redonda", n: 2, tam: "fam", mitad: true, orilla: true, refresco: "cambio", sabores: [porNombre("Hawaiana")] } }
+      { id: "p1g", talla: "Grande", precio: 340, cfg: { forma: "redonda", n: 2, tam: "gde", mitad: true, orilla: true, sabores: [porNombre("Hawaiana")] } },
+      { id: "p1f", talla: "Familiar", precio: 400, cfg: { forma: "redonda", n: 2, tam: "fam", mitad: true, orilla: true, sabores: [porNombre("Hawaiana")] } }
     ] },
   { id: "paquete2", sec: "promociones", nombre: "Paquete 2", img: "paquete2", boton: "Elegir sabores",
     desc: "1 Hawaiana + 1 Pepperoni + 1 Al Pastor Normal + 1 refresco de 2 L de sabor.", pills: ["3 pizzas", "Refresco 2 L"],
     variantes: [
-      { id: "p2g", talla: "Grande", precio: 430, cfg: { forma: "redonda", n: 3, tam: "gde", mitad: true, orilla: true, refresco: "cambio",
+      { id: "p2g", talla: "Grande", precio: 430, cfg: { forma: "redonda", n: 3, tam: "gde", mitad: true, orilla: true,
              sabores: [porNombre("Hawaiana"), porNombre("Pepperoni"), porNombre("Al Pastor Normal")] } },
-      { id: "p2f", talla: "Familiar", precio: 510, cfg: { forma: "redonda", n: 3, tam: "fam", mitad: true, orilla: true, refresco: "cambio",
+      { id: "p2f", talla: "Familiar", precio: 510, cfg: { forma: "redonda", n: 3, tam: "fam", mitad: true, orilla: true,
              sabores: [porNombre("Hawaiana"), porNombre("Pepperoni"), porNombre("Al Pastor Normal")] } }
     ] },
   { id: "paquete3", sec: "promociones", nombre: "Paquete 3", img: "paquete3", boton: "Elegir sabores",
     desc: "3 pizzas de cualquier especialidad (no incluye mariscos) + 1 refresco de 2 L de sabor.", pills: ["3 pizzas", "Cualquier especialidad", "Refresco 2 L"],
     variantes: [
-      { id: "p3g", talla: "Grande", precio: 445, cfg: { forma: "redonda", n: 3, tam: "gde", mitad: true, orilla: true, refresco: "cambio" } },
-      { id: "p3f", talla: "Familiar", precio: 535, cfg: { forma: "redonda", n: 3, tam: "fam", mitad: true, orilla: true, refresco: "cambio" } }
+      { id: "p3g", talla: "Grande", precio: 445, cfg: { forma: "redonda", n: 3, tam: "gde", mitad: true, orilla: true } },
+      { id: "p3f", talla: "Familiar", precio: 535, cfg: { forma: "redonda", n: 3, tam: "fam", mitad: true, orilla: true } }
     ] },
 
   { id: "esp-blanco", sec: "espagueti", nombre: "Espagueti Blanco", precio: 110, img: "espagueti-blanco", boton: "Agregar",
