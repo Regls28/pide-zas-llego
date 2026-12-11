@@ -777,8 +777,8 @@
   // NOMBRES DE LA GALERÍA: el 1º es para galeria-1, el 2º para galeria-2, etc.
   // Deja "" en las fotos que no lleven nombre.
   const GAL_NOMBRES = [
-    "Combinada",   // galeria-1
-    "Pastor Especial",   // galeria-2
+    "Hawaiana Especial",   // galeria-1
+    "Hawaiana Internacional",   // galeria-2
     "Pastor",   // galeria-3
     "Hawaiian Chicken",   // galeria-4
     "Pepperoni",   // galeria-5
@@ -932,7 +932,7 @@
     <div class="otros-grid">
       <div class="otro-card"><div><h3>🍝 Spaguetti Rojo y Blanco</h3><p>Gratinado · Orden para 2 personas</p></div><img class="card-img" src="images/spaghetti.png" alt="Spaguetti Rojo y Blanco" onload="this.classList.add('ok')" onerror="this.remove()" style="border-radius:10px;margin:0 0 .8rem"><div class="spag-opt"><label><input type="radio" name="spagSalsa" value="Rojo" checked> Rojo</label><label><input type="radio" name="spagSalsa" value="Blanco"> Blanco</label></div><div class="pt">$150</div><button class="order-btn mini" onclick="addSpaghetti()">Agregar</button></div>
       <div class="otro-card"><div><h3>🌊  Spaguetti Mar y Tierra</h3><p>Combinación especial</p></div><img class="card-img" src="images/spaguetti-mar-tierra.png" alt="Spaguetti Mar y Tierra" onload="this.classList.add('ok')" onerror="this.remove()" style="border-radius:10px;margin:0 0 .8rem"><div class="pt">$215</div><button class="order-btn mini" onclick="addToCartDirect(&quot;Spaguetti Mar y Tierra&quot;, 215, [])">Agregar</button></div>
-      <div class="otro-card"><div><h3>🍗 Alitas Búfalo</h3><p>Incluye 1 refresco de 355 ml</p></div><img class="card-img" src="images/alitas.webp" alt="Alitas" onload="this.classList.add('ok')" onerror="this.remove()" style="border-radius:10px;margin:0 0 .8rem"><div class="pt">$135</div><button class="order-btn mini" onclick="addAlitas()">Agregar</button></div>
+      <div class="otro-card"><div><h3>🍗 Alitas Búfalo</h3><p>Incluye 1 refresco de 355 ml</p></div><img class="card-img" src="images/alitas.webp" alt="Alitas Búfalo" onload="this.classList.add('ok')" onerror="this.remove()" style="border-radius:10px;margin:0 0 .8rem"><div class="pt">$135</div><button class="order-btn mini" onclick="addAlitas()">Agregar</button></div>
     </div>
   </div>
 </section>
@@ -1402,9 +1402,9 @@
   function removeItem(index) { cart.splice(index, 1); updateStats(); openCart(); }
 
   const WA_NUM = "525533687557";          // WhatsApp de pedidos (52 + 10 dígitos)
-  const BANK_CLABE = ""; // 18 dígitos
+  const BANK_CLABE = "722969020311803311"; // 18 dígitos
   const BANK_NAME = "Mercado Pago"; // banco                   // nombre del banco
-  const BANK_TITULAR = "Kary'z Pizza";         // nombre del titular
+  const BANK_TITULAR = "KARY'Z PEDREGAL";         // nombre del titular
   function clabeOk() { const c = BANK_CLABE.replace(/\s/g, ""); return /^\d{18}$/.test(c) && !/^0+$/.test(c); }
   if (!clabeOk()) console.error("BANK_CLABE debe tener 18 dígitos. Revisa la constante al final del script.");
   function copyClabe(btn) {
