@@ -611,8 +611,8 @@
     .hi-addr { font-size:.88rem; gap:.5rem; }
     .hi-ic { font-size:1.3rem; }
     .hi-phones { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; margin-top:.7rem; }
-    .hi-tel { font-size:1.25rem; padding:.5rem .3rem; text-align:center; }
-    .hi-tel.wa { grid-column:1 / -1; }
+    .hi-tel { font-size:1.2rem; letter-spacing:.02em; padding:.5rem .25rem; text-align:center; white-space:nowrap; }
+    .hi-tel .wa-ico { margin-right:.15em; }
     .hi-hor { margin-top:.7rem; padding-top:.6rem; font-size:.7rem; line-height:1.5; }
     .esp-grid, .promo-grid, .otros-grid { grid-template-columns:minmax(0,1fr); gap:1rem; margin-top:1.5rem; }
     .tam-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin-top:1.5rem; }
@@ -646,6 +646,19 @@
   .spag-opt label { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 6px; border:1px solid rgba(255,255,255,.2); border-radius:8px; font-family:'Montserrat',sans-serif; font-weight:800; font-size:.8rem; cursor:pointer; }
   .spag-opt input { accent-color:#F5C518; width:16px; height:16px; }
   .cart-item > div { font-size:.78rem !important; line-height:1.35 !important; }
+  .hi-tel.map { background:var(--azul); box-shadow:0 6px 22px rgba(26,46,204,.5); }
+  .cat-nav { position:sticky; top:0; z-index:2000; display:flex; gap:.7rem; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+    padding:.7rem 1rem; background:rgba(5,8,16,.96); border-bottom:3px solid var(--rojo); box-shadow:0 8px 24px rgba(0,0,0,.45); }
+  .cat-nav::-webkit-scrollbar { display:none; }
+  @media(min-width:700px){ .cat-nav { justify-content:center; } }
+  .cat-pill { flex:0 0 auto; padding:.45rem 1.3rem; border-radius:50px; background:var(--rojo); border:3px solid var(--amarillo); color:#fff;
+    text-decoration:none; font-family:'Bebas Neue',sans-serif; font-size:1.35rem; letter-spacing:.06em; line-height:1.1; white-space:nowrap;
+    box-shadow:0 4px 14px rgba(204,26,26,.4); transition:filter .15s, background .15s; }
+  .cat-pill:hover { filter:brightness(1.15); }
+  .cat-pill.activa { background:var(--amarillo); color:var(--negro); }
+  html { scroll-behavior:smooth; }
+  section[id] { scroll-margin-top:72px; }
+  .hero { min-height:auto !important; padding-bottom:1.2rem !important; }
 </style>
 </head>
 <body>
@@ -664,10 +677,19 @@
       <a class="hi-tel" href="tel:+525524785817">📞 55 2478 5817</a>
       <a class="hi-tel" href="tel:+525524785818">📞 55 2478 5818</a>
       <a class="hi-tel wa" href="https://wa.me/525611750154" target="_blank" rel="noopener"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> 56 1175 0154</a>
+      <a class="hi-tel map" href="https://www.google.com/maps/search/?api=1&query=Francisco+I.+Madero+2,+Santa+Mar%C3%ADa+Nativitas,+Xochimilco,+CDMX" target="_blank" rel="noopener">📍 Cómo llegar</a>
     </div>
     <div class="hi-hor">🕐 Horario de servicio · <strong>12:00 PM – 10:00 PM</strong> · Aceptamos tarjeta de débito y crédito</div>
   </div>
 </header>
+
+<!-- ══ CATEGORÍAS ══ -->
+<nav class="cat-nav" aria-label="Categorías">
+  <a class="cat-pill" href="#promos">Paquetes</a>
+  <a class="cat-pill" href="#especiales">Pizzas Especiales</a>
+  <a class="cat-pill" href="#dosxuno">Pizza 2×1</a>
+  <a class="cat-pill" href="#antojitos">Antojitos</a>
+</nav>
 
 <!-- ══ PAQUETES ══ -->
 <section id="promos">
@@ -880,7 +902,14 @@
   function tierPrice(size, r) { return TIER_PRICES[size][r]; }
   function tierName(r) { return TIER_NAMES[r]; }
 
-  const MITAD_EXTRA = 10;            // costo extra por pizza mitad y mitad (Mediana, Grande, Familiar)
+  const MITAD_EXTRA = 10;            // mitad y mitad cuando el paquete no indica tamaño
+  const MITAD = {Chica:0, Mediana:20, Grande:25, Familiar:30}; // mitad y mitad por tamaño (AJUSTA AQUÍ)
+  function mitadPrecio() {
+    if (!currentPicker) return MITAD_EXTRA;
+    if (currentPicker.tiered) return MITAD[currentPicker.size] || 0;
+    if (currentPicker.opts && currentPicker.opts.tam) return MITAD[currentPicker.opts.tam];
+    return MITAD_EXTRA;
+  }
   const ORILLA = {Chica:20, Mediana:25, Grande:30, Familiar:35}; // orilla rellena de queso por pizza (AJUSTA LOS PRECIOS)
   let cart = [];
   let currentPicker = null;
@@ -908,7 +937,7 @@
     document.getElementById("pickerModal").style.display = "block";
   }
 
-  const PKG_OPTS = {"PAQUETE 2 - SUPER KARY'Z":{mitad:true,orilla:35}, "PAQUETE 3 - FAMILIAR DE DEDOS":{mitad:true,orilla:0,prem:15}, "PAQUETE 4 - PIZZA DE CORAZÓN":{mitad:true,orilla:0,prem:15}};  // prem = extra si eligen una especialidad Premium
+  const PKG_OPTS = {"PAQUETE 2 - SUPER KARY'Z":{mitad:true,orilla:35,tam:"Familiar"}, "PAQUETE 3 - FAMILIAR DE DEDOS":{mitad:true,orilla:0,prem:15,tam:"Familiar"}, "PAQUETE 4 - PIZZA DE CORAZÓN":{mitad:true,orilla:0,prem:15,tam:"Familiar"}};  // prem = extra si eligen una especialidad Premium
   function openPickerRect(type, limit, price, details, allowPrem) {
     const opts = PKG_OPTS[type] || null;
     currentPicker = { secs: /RECTANGULAR|BARRA/.test(type), opts: opts, type: type, mode: (opts && opts.mitad) ? "normal" : "rect", shape: (/RECTANGULAR|BARRA/.test(type) ? "rect" : /CORAZ/.test(type) ? "heart" : "circle"), basePrice: price, details: details || [], limit: limit, allowPrem: !!allowPrem || !!(opts && opts.prem) };
@@ -1005,7 +1034,7 @@
   const EXTRA_MAR = ["CAMARONES","MEJILLONES","PULPO","ATÚN"];
   function extraPrice(name) { return EXTRA_PRICES[currentPicker.size][EXTRA_MAR.indexOf(name) >= 0 ? 1 : 0]; }
   function extraCost(slot) { return currentPicker && currentPicker.tiered ? (slot.extras || []).reduce(function(s, e) { return s + extraPrice(e); }, 0) : 0; }
-  function optExtra(slot) { let t = 0; if (currentPicker && currentPicker.tiered) { if (slot.mitad) t += MITAD_EXTRA; if (slot.orilla) t += ORILLA[currentPicker.size]; } return t; }
+  function optExtra(slot) { let t = 0; if (currentPicker && currentPicker.tiered) { if (slot.mitad) t += mitadPrecio(); if (slot.orilla) t += ORILLA[currentPicker.size]; } return t; }
   function optTotal() { return slots.reduce(function(a, sl) { return a + optExtra(sl); }, 0); }
   function toggleOrilla(i) { slots[i].orilla = document.getElementById("orilla-" + i).checked; renderPicker(); }
   function extrasTotal() { return slots.reduce(function(s, sl) { return s + extraCost(sl); }, 0); }
@@ -1019,7 +1048,7 @@
       if (!o) { row.style.display = "none"; row.innerHTML = ""; return; }
       row.style.display = "grid"; row.style.gridTemplateColumns = "1fr";
       row.innerHTML = '<div class="extras-col"><div class="extra-title">Opciones</div>'
-        + (o.mitad ? '<label class="opt-line"><input type="checkbox" id="mitad-0"' + (slots[0].mitad ? ' checked' : '') + ' onchange="toggleMitad(0)"> Mitad y mitad (+$' + MITAD_EXTRA + ')</label>' : '')
+        + (o.mitad ? '<label class="opt-line"><input type="checkbox" id="mitad-0"' + (slots[0].mitad ? ' checked' : '') + ' onchange="toggleMitad(0)"> Mitad y mitad (+$' + mitadPrecio() + ')</label>' : '')
         + (o.orilla ? '<label class="opt-line"><input type="checkbox" id="orilla-0"' + (slots[0].orilla ? ' checked' : '') + ' onchange="toggleOrilla(0)"> Orilla de queso (+$' + o.orilla + ')</label>' : '') + '</div>';
       return;
     }
@@ -1030,7 +1059,7 @@
     row.innerHTML = slots.map(function(slot, index) {
       const chips = slot.extras.map(function(e, k) { return '<span class="extra-chip">' + e + ' +$' + extraPrice(e) + ' <button type="button" onclick="removeExtra(' + index + ',' + k + ')">✕</button></span>'; }).join("");
       return '<div class="extras-col"><div class="extra-title">Pizza ' + (index + 1) + ' · opciones</div>'
-        + (currentPicker.size !== "Chica" ? '<label class="opt-line"><input type="checkbox" id="mitad-' + index + '"' + (slot.mitad ? ' checked' : '') + ' onchange="toggleMitad(' + index + ')"> Mitad y mitad (+$' + MITAD_EXTRA + ')</label>' : '')
+        + (currentPicker.size !== "Chica" ? '<label class="opt-line"><input type="checkbox" id="mitad-' + index + '"' + (slot.mitad ? ' checked' : '') + ' onchange="toggleMitad(' + index + ')"> Mitad y mitad (+$' + mitadPrecio() + ')</label>' : '')
         + '<label class="opt-line"><input type="checkbox" id="orilla-' + index + '"' + (slot.orilla ? ' checked' : '') + ' onchange="toggleOrilla(' + index + ')"> Orilla de queso (+$' + ORILLA[currentPicker.size] + ')</label>'
         + '<select id="extraSel-' + index + '" onchange="addExtra(' + index + ')"><option value="">+ Ingrediente extra</option>'
         + '<optgroup label="Regular +$' + P[0] + ' c/u">' + EXTRA_REG.map(opt).join("") + '</optgroup>'
@@ -1110,7 +1139,7 @@
     let total = currentPicker.basePrice + secTotal() + slots.reduce(function(a, sl) { return a + premExtra(sl); }, 0);
     if (currentPicker.opts && currentPicker.opts.orilla) slots.forEach(function(sl) { if (sl.orilla) total += currentPicker.opts.orilla; });
     if (currentPicker.mode === "normal") {
-      slots.forEach(function(slot) { if (slot.mitad) total += MITAD_EXTRA; });
+      slots.forEach(function(slot) { if (slot.mitad) total += mitadPrecio(); });
     }
     return total;
   }
@@ -1124,7 +1153,7 @@
     if (currentPicker.mode === "normal") {
       slots.forEach(function(slot, index) {
         const label = currentPicker.limit > 1 ? "P" + (index + 1) + ": " : "";
-        if (slot.mitad) parts.push(label + "Mitad +$" + MITAD_EXTRA);
+        if (slot.mitad) parts.push(label + "Mitad +$" + mitadPrecio());
         if (slot.orilla && currentPicker.opts) parts.push(label + "Orilla +$" + currentPicker.opts.orilla);
         if (premExtra(slot)) parts.push(label + "Premium +$" + premExtra(slot));
       });
@@ -1140,13 +1169,9 @@
     }
     const details = [];
     slots.forEach(function(slot, index) {
-      let desc = currentPicker.limit > 1 ? (currentPicker.mode === "rect" ? "Estación " : "Pizza ") + (index + 1) + ": " : "";
-      desc += slot.mitad ? slot.sabor1 + " / " + slot.sabor2 + " (1/2 y 1/2)" : slot.sabor1;
-      if (slot.mitad) desc += " +$" + MITAD_EXTRA;
-      if (premExtra(slot)) desc += " +$" + premExtra(slot) + " premium";
-      if (currentPicker.secs && secExtra(slot.sabor1)) desc += " +$" + secExtra(slot.sabor1);
-      if (slot.orilla) desc += " + Orilla de queso $" + (currentPicker.tiered ? ORILLA[currentPicker.size] : currentPicker.opts.orilla);
-      if (slot.extras && slot.extras.length) desc += " + extras: " + slot.extras.join(", ") + " (+$" + extraCost(slot) + ")";
+      let desc = slot.mitad ? nombreCorto(slot.sabor1) + " 1/2 " + nombreCorto(slot.sabor2) : nombreCorto(slot.sabor1);
+      if (slot.orilla) desc += " + orilla";
+      if (slot.extras && slot.extras.length) desc += " + extra " + slot.extras.map(nombreCorto).join(", ");
       details.push(desc);
     });
     cart.push({type: currentPicker.type, flavors: details, price: calculatePickerTotal()});
@@ -1154,18 +1179,23 @@
     updateStats();
   }
 
+  // Nombre limpio para el pedido: quita "SENCILLA DE" y pone mayúscula solo al inicio de cada palabra
+  function nombreCorto(n) {
+    return String(n || "").replace(/^SENCILLA DE /, "").toLowerCase().replace(/(^|[\s(\/])(\S)/g, function(m, a, b) { return a + b.toUpperCase(); });
+  }
+
   function closeModal() { document.getElementById("pickerModal").style.display = "none"; }
 
   function addPaquete1() {
     const d = []; let price = 355;
-    [1, 2].forEach(function(n) { if (document.getElementById("p1o" + n).checked) { price += 30; d.push("Pizza " + n + ": Orilla de queso +$30"); } });
+    [1, 2].forEach(function(n) { const o = document.getElementById("p1o" + n).checked; if (o) price += 30; d.push("Hawaiana" + (o ? " + orilla" : "")); });
     addToCartDirect("PAQUETE 1", price, d);
     document.getElementById("p1o1").checked = false; document.getElementById("p1o2").checked = false;
   }
 
   function addSpaghetti() {
     const v = document.querySelector('input[name="spagSalsa"]:checked').value;
-    addToCartDirect("Spaguetti Rojo y Blanco", 150, ["Salsa: " + v]);
+    addToCartDirect("Spaguetti Rojo y Blanco", 150, ["Salsa " + (v === "Rojo" ? "roja" : "blanca")]);
   }
 
   function addToCartDirect(name, price, details) {
@@ -1188,7 +1218,7 @@
       items.innerHTML = '<div class="notice">Tu carrito esta vacio. Agrega una pizza o promocion para continuar.</div>';
     } else {
       items.innerHTML = cart.map(function(item, index) {
-        const detailHtml = item.flavors.map(function(d) { return "<div>- " + d + "</div>"; }).join("");
+        const detailHtml = item.flavors.map(function(d) { return "<div>• " + d + "</div>"; }).join("");
         return '<div class="cart-item"><button class="cart-remove" onclick="removeItem(' + index + ')">X</button><strong>' + item.type + '</strong> <span style="color:var(--oro);">' + money(item.price) + '</span><div style="margin-top:6px;">' + detailHtml + "</div></div>";
       }).join("");
     }
@@ -1293,7 +1323,7 @@
     msg += "----------------\n";
     cart.forEach(function(item) {
       msg += "- " + item.type + " " + money(item.price) + "\n";
-      item.flavors.forEach(function(d) { msg += "  * " + d + "\n"; });
+      item.flavors.forEach(function(d) { msg += "  • " + d + "\n"; });
     });
     msg += "----------------\n";
     msg += "Pago: " + selectedPay + "\n";
@@ -1311,6 +1341,19 @@
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
   }, { threshold:0.1 });
   document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  // Resalta la categoría que se está viendo
+  (function() {
+    const pills = Array.prototype.slice.call(document.querySelectorAll(".cat-pill"));
+    const nav = document.querySelector(".cat-nav");
+    function marcar() {
+      let actual = null;
+      pills.forEach(function(p) { const sec = document.querySelector(p.getAttribute("href")); if (sec && sec.getBoundingClientRect().top <= 90) actual = p; });
+      pills.forEach(function(p) { p.classList.toggle("activa", p === actual); });
+      if (actual && (actual.offsetLeft < nav.scrollLeft || actual.offsetLeft + actual.offsetWidth > nav.scrollLeft + nav.clientWidth)) nav.scrollTo({left: actual.offsetLeft - 16, behavior: "smooth"});
+    }
+    window.addEventListener("scroll", marcar, {passive: true});
+    marcar();
+  })();
 </script>
 </body>
 </html>
