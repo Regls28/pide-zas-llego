@@ -900,7 +900,7 @@
     <div class="otros-grid">
       <div class="otro-card"><div><h3>🍝 Spaguetti Rojo y Blanco</h3><p>Gratinado · Orden para 2 personas</p></div><img class="card-img" src="images/spaghetti.png" alt="Spaguetti Rojo y Blanco" onload="this.classList.add('ok')" onerror="this.remove()" style="border-radius:10px;margin:0 0 .8rem"><div class="spag-opt"><label><input type="radio" name="spagSalsa" value="Rojo" checked> Rojo</label><label><input type="radio" name="spagSalsa" value="Blanco"> Blanco</label></div><div class="pt">$150</div><button class="order-btn mini" onclick="addSpaghetti()">Agregar</button></div>
       <div class="otro-card"><div><h3>🌊  Spaguetti Mar y Tierra</h3><p>Combinación especial</p></div><img class="card-img" src="images/spaguetti-mar-tierra.png" alt="Spaguetti Mar y Tierra" onload="this.classList.add('ok')" onerror="this.remove()" style="border-radius:10px;margin:0 0 .8rem"><div class="pt">$215</div><button class="order-btn mini" onclick="addToCartDirect(&quot;Spaguetti Mar y Tierra&quot;, 215, [])">Agregar</button></div>
-      <div class="otro-card"><div><h3>🍗 Alitas Búfalo</h3><p>8 piezas · Incluye un refresco de lata</p></div><img class="card-img" src="images/alitas-bufalo.png" alt="Alitas Búfalo" onload="this.classList.add('ok')" onerror="this.remove()" style="border-radius:10px;margin:0 0 .8rem"><div class="pt">$135</div><button class="order-btn mini" onclick="addToCartDirect(&quot;Alitas Búfalo&quot;, 135, [])">Agregar</button></div>
+      <div class="otro-card"><div><h3>🍗 Alitas Búfalo</h3><p>8 piezas · Incluye un refresco de lata</p></div><img class="card-img" src="images/alitas-bufalo.png" alt="Alitas Búfalo" onload="this.classList.add('ok')" onerror="this.remove()" style="border-radius:10px;margin:0 0 .8rem"><div class="pt">$135</div><button class="order-btn mini" onclick="addToCartDirect(&quot;Alitas Búfalo&quot;, 135, [&quot;Incluye refresco de lata&quot;])">Agregar</button></div>
     </div>
   </div>
 </section>
@@ -1012,7 +1012,14 @@
   function tierPrice(size, r) { return TIER_PRICES[size][r]; }
   function tierName(r) { return TIER_NAMES[r]; }
 
-  const MITAD_EXTRA = 10;            // costo extra por pizza mitad y mitad (Mediana, Grande, Familiar)
+  const MITAD_EXTRA = 10;            // mitad y mitad cuando el paquete no indica tamaño
+  const MITAD = {Chica:0, Mediana:20, Grande:25, Familiar:30}; // mitad y mitad por tamaño (AJUSTA AQUÍ)
+  function mitadPrecio() {
+    if (!currentPicker) return MITAD_EXTRA;
+    if (currentPicker.tiered) return MITAD[currentPicker.size] || 0;
+    if (currentPicker.opts && currentPicker.opts.tam) return MITAD[currentPicker.opts.tam];
+    return MITAD_EXTRA;
+  }
   const ORILLA = {Chica:20, Mediana:25, Grande:30, Familiar:35}; // orilla rellena de queso por pizza (AJUSTA LOS PRECIOS)
   let cart = [];
   let currentPicker = null;
@@ -1057,7 +1064,7 @@
     document.getElementById("pickerModal").style.display = "block";
   }
 
-  const PKG_OPTS = {"PAQUETE 2 - SUPER KARY'Z":{mitad:true,orilla:35}, "PAQUETE 3 - FAMILIAR DE DEDOS":{mitad:true,orilla:0}, "PAQUETE 4 - PIZZA DE CORAZÓN":{mitad:true,orilla:0}};
+  const PKG_OPTS = {"PAQUETE 2 - SUPER KARY'Z":{mitad:true,orilla:35,tam:"Familiar"}, "PAQUETE 3 - FAMILIAR DE DEDOS":{mitad:true,orilla:0,tam:"Familiar"}, "PAQUETE 4 - PIZZA DE CORAZÓN":{mitad:true,orilla:0,tam:"Familiar"}};
   function openPickerRect(type, limit, price, details, allowPrem) {
     const opts = PKG_OPTS[type] || null;
     currentPicker = { secs: /RECTANGULAR|BARRA/.test(type), opts: opts, type: type, mode: (opts && opts.mitad) ? "normal" : "rect", shape: (/RECTANGULAR|BARRA/.test(type) ? "rect" : /CORAZ/.test(type) ? "heart" : "circle"), basePrice: price, details: details || [], limit: limit, allowPrem: !!allowPrem };
@@ -1154,7 +1161,7 @@
   const EXTRA_MAR = ["CAMARONES","MEJILLONES","PULPO","ATÚN"];
   function extraPrice(name) { return EXTRA_PRICES[currentPicker.size][EXTRA_MAR.indexOf(name) >= 0 ? 1 : 0]; }
   function extraCost(slot) { return currentPicker && currentPicker.tiered ? (slot.extras || []).reduce(function(s, e) { return s + extraPrice(e); }, 0) : 0; }
-  function optExtra(slot) { let t = 0; if (currentPicker && currentPicker.tiered) { if (slot.mitad) t += MITAD_EXTRA; if (slot.orilla) t += ORILLA[currentPicker.size]; } return t; }
+  function optExtra(slot) { let t = 0; if (currentPicker && currentPicker.tiered) { if (slot.mitad) t += mitadPrecio(); if (slot.orilla) t += ORILLA[currentPicker.size]; } return t; }
   function optTotal() { return slots.reduce(function(a, sl) { return a + optExtra(sl); }, 0); }
   function toggleOrilla(i) { slots[i].orilla = document.getElementById("orilla-" + i).checked; renderPicker(); }
   function extrasTotal() { return slots.reduce(function(s, sl) { return s + extraCost(sl); }, 0); }
@@ -1168,7 +1175,7 @@
       if (!o) { row.style.display = "none"; row.innerHTML = ""; return; }
       row.style.display = "grid"; row.style.gridTemplateColumns = "1fr";
       row.innerHTML = optCaja(0, "Opciones", slots[0], ''
-        + (o.mitad ? '<label class="opt-line"><input type="checkbox" id="mitad-0"' + (slots[0].mitad ? ' checked' : '') + ' onchange="toggleMitad(0)"> Mitad y mitad (+$' + MITAD_EXTRA + ')</label>' : '')
+        + (o.mitad ? '<label class="opt-line"><input type="checkbox" id="mitad-0"' + (slots[0].mitad ? ' checked' : '') + ' onchange="toggleMitad(0)"> Mitad y mitad (+$' + mitadPrecio() + ')</label>' : '')
         + (o.orilla ? '<label class="opt-line"><input type="checkbox" id="orilla-0"' + (slots[0].orilla ? ' checked' : '') + ' onchange="toggleOrilla(0)"> Orilla de queso (+$' + o.orilla + ')</label>' : ''));
       return;
     }
@@ -1179,7 +1186,7 @@
     row.innerHTML = slots.map(function(slot, index) {
       const chips = slot.extras.map(function(e, k) { return '<span class="extra-chip">' + e + ' +$' + extraPrice(e) + ' <button type="button" onclick="removeExtra(' + index + ',' + k + ')">✕</button></span>'; }).join("");
       return optCaja(index, "Pizza " + (index + 1) + " · opciones", slot, ''
-        + (currentPicker.size !== "Chica" ? '<label class="opt-line"><input type="checkbox" id="mitad-' + index + '"' + (slot.mitad ? ' checked' : '') + ' onchange="toggleMitad(' + index + ')"> Mitad y mitad (+$' + MITAD_EXTRA + ')</label>' : '')
+        + (currentPicker.size !== "Chica" ? '<label class="opt-line"><input type="checkbox" id="mitad-' + index + '"' + (slot.mitad ? ' checked' : '') + ' onchange="toggleMitad(' + index + ')"> Mitad y mitad (+$' + mitadPrecio() + ')</label>' : '')
         + '<label class="opt-line"><input type="checkbox" id="orilla-' + index + '"' + (slot.orilla ? ' checked' : '') + ' onchange="toggleOrilla(' + index + ')"> Orilla de queso (+$' + ORILLA[currentPicker.size] + ')</label>'
         + '<select id="extraSel-' + index + '" onchange="addExtra(' + index + ')"><option value="">+ Ingrediente extra</option>'
         + '<optgroup label="Regular +$' + P[0] + ' c/u">' + EXTRA_REG.map(opt).join("") + '</optgroup>'
@@ -1253,7 +1260,7 @@
     let total = currentPicker.basePrice + secTotal();
     if (currentPicker.opts && currentPicker.opts.orilla) slots.forEach(function(sl) { if (sl.orilla) total += currentPicker.opts.orilla; });
     if (currentPicker.mode === "normal") {
-      slots.forEach(function(slot) { if (slot.mitad) total += MITAD_EXTRA; });
+      slots.forEach(function(slot) { if (slot.mitad) total += mitadPrecio(); });
     }
     return total;
   }
@@ -1267,7 +1274,7 @@
     if (currentPicker.mode === "normal") {
       slots.forEach(function(slot, index) {
         const label = currentPicker.limit > 1 ? "P" + (index + 1) + ": " : "";
-        if (slot.mitad) parts.push(label + "Mitad +$" + MITAD_EXTRA);
+        if (slot.mitad) parts.push(label + "Mitad +$" + mitadPrecio());
         if (slot.orilla && currentPicker.opts) parts.push(label + "Orilla +$" + currentPicker.opts.orilla);
       });
     }
@@ -1282,12 +1289,9 @@
     }
     const details = [];
     slots.forEach(function(slot, index) {
-      let desc = currentPicker.limit > 1 ? (currentPicker.mode === "rect" ? "Estación " : "Pizza ") + (index + 1) + ": " : "";
-      desc += slot.mitad ? slot.sabor1 + " / " + slot.sabor2 + " (1/2 y 1/2)" : slot.sabor1;
-      if (slot.mitad) desc += " +$" + MITAD_EXTRA;
-      if (currentPicker.secs && secExtra(slot.sabor1)) desc += " +$" + secExtra(slot.sabor1);
-      if (slot.orilla) desc += " + Orilla de queso $" + (currentPicker.tiered ? ORILLA[currentPicker.size] : currentPicker.opts.orilla);
-      if (slot.extras && slot.extras.length) desc += " + extras: " + slot.extras.join(", ") + " (+$" + extraCost(slot) + ")";
+      let desc = slot.mitad ? nombreCorto(slot.sabor1) + " 1/2 " + nombreCorto(slot.sabor2) : nombreCorto(slot.sabor1);
+      if (slot.orilla) desc += " + orilla";
+      if (slot.extras && slot.extras.length) desc += " + extra " + slot.extras.map(nombreCorto).join(", ");
       details.push(desc);
     });
     cart.push({type: currentPicker.type, flavors: details, price: calculatePickerTotal()});
@@ -1295,18 +1299,23 @@
     updateStats();
   }
 
+  // Nombre limpio para el pedido: quita "SENCILLA DE" y pone mayúscula solo al inicio de cada palabra
+  function nombreCorto(n) {
+    return String(n || "").replace(/^SENCILLA DE /, "").toLowerCase().replace(/(^|[\s(\/])(\S)/g, function(m, a, b) { return a + b.toUpperCase(); });
+  }
+
   function closeModal() { document.getElementById("pickerModal").style.display = "none"; }
 
   function addPaquete1() {
     const d = []; let price = 355;
-    [1, 2].forEach(function(n) { if (document.getElementById("p1o" + n).checked) { price += 30; d.push("Pizza " + n + ": Orilla de queso +$30"); } });
+    [1, 2].forEach(function(n) { const o = document.getElementById("p1o" + n).checked; if (o) price += 30; d.push("Hawaiana" + (o ? " + orilla" : "")); });
     addToCartDirect("PAQUETE 1", price, d);
     document.getElementById("p1o1").checked = false; document.getElementById("p1o2").checked = false;
   }
 
   function addSpaghetti() {
     const v = document.querySelector('input[name="spagSalsa"]:checked').value;
-    addToCartDirect("Spaguetti Rojo y Blanco", 150, ["Salsa: " + v]);
+    addToCartDirect("Spaguetti Rojo y Blanco", 150, ["Salsa " + (v === "Rojo" ? "roja" : "blanca")]);
   }
 
   function addToCartDirect(name, price, details) {
@@ -1330,7 +1339,7 @@
       items.innerHTML = '<div class="notice">Tu carrito esta vacio. Agrega una pizza o promocion para continuar.</div>';
     } else {
       items.innerHTML = cart.map(function(item, index) {
-        const detailHtml = item.flavors.map(function(d) { return "<div>- " + d + "</div>"; }).join("");
+        const detailHtml = item.flavors.map(function(d) { return "<div>• " + d + "</div>"; }).join("");
         return '<div class="cart-item"><button class="cart-remove" onclick="removeItem(' + index + ')">X</button><strong>' + item.type + '</strong> <span style="color:var(--oro);">' + money(item.price) + '</span><div style="margin-top:6px;">' + detailHtml + "</div></div>";
       }).join("");
     }
@@ -1343,9 +1352,9 @@
   function removeItem(index) { cart.splice(index, 1); updateStats(); openCart(); }
 
   const WA_NUM = "522221576629";          // WhatsApp de pedidos (52 + 10 dígitos)
-  const BANK_CLABE = "7229 6901 0194 2964 14"; // 18 dígitos: cámbiala por tu CLABE
-  const BANK_NAME = "Banco";                   // nombre del banco
-  const BANK_TITULAR = "Kary'z Pizza";         // nombre del titular
+  const BANK_CLABE = "722969020311803311"; // 18 dígitos: cámbiala por tu CLABE
+  const BANK_NAME = "Mercado Pago";                   // nombre del banco
+  const BANK_TITULAR = "KARY'Z PEDREGAL";         // nombre del titular
   function clabeOk() { return /^\d{18}$/.test(BANK_CLABE.replace(/\s/g, "")); }
   if (!clabeOk()) console.error("BANK_CLABE debe tener 18 dígitos. Revisa la constante al final del script.");
   function copyClabe(btn) {
@@ -1499,7 +1508,7 @@
     msg += "----------------\n";
     cart.forEach(function(item) {
       msg += "- " + item.type + " " + money(item.price) + "\n";
-      item.flavors.forEach(function(d) { msg += "  * " + d + "\n"; });
+      item.flavors.forEach(function(d) { msg += "  • " + d + "\n"; });
     });
     msg += "----------------\n";
     msg += "Pago: " + selectedPay + "\n";
