@@ -1044,7 +1044,14 @@
   function tierPrice(size, r) { return TIER_PRICES[size][r]; }
   function tierName(r) { return TIER_NAMES[r]; }
 
-  const MITAD_EXTRA = 10;            // costo extra por pizza mitad y mitad (Mediana, Grande, Familiar)
+  const MITAD_EXTRA = 10;            // mitad y mitad cuando el paquete no indica tamaño
+  const MITAD = {Chica:0, Mediana:20, Grande:25, Familiar:30}; // mitad y mitad por tamaño (AJUSTA AQUÍ)
+  function mitadPrecio() {
+    if (!currentPicker) return MITAD_EXTRA;
+    if (currentPicker.tiered) return MITAD[currentPicker.size] || 0;
+    if (currentPicker.opts && currentPicker.opts.tam) return MITAD[currentPicker.opts.tam];
+    return MITAD_EXTRA;
+  }
   const ORILLA = {Chica:20, Mediana:25, Grande:30, Familiar:35}; // orilla rellena de queso por pizza (AJUSTA LOS PRECIOS)
   let cart = [];
   let currentPicker = null;
@@ -1094,7 +1101,7 @@
     document.getElementById("pickerModal").style.display = "block";
   }
 
-  const PKG_OPTS = {"PAQUETE 2 - FAMILIAR DE DEDOS":{mitad:true,orilla:0,prem:15}, "PIZZA DE CORAZÓN":{mitad:true,orilla:0,prem:15}};
+  const PKG_OPTS = {"PAQUETE 2 - FAMILIAR DE DEDOS":{mitad:true,orilla:0,prem:15,tam:"Familiar"}, "PIZZA DE CORAZÓN":{mitad:true,orilla:0,prem:15,tam:"Familiar"}};
   function openPickerRect(type, limit, price, details, allowPrem) {
     const opts = PKG_OPTS[type] || null;
     currentPicker = { secs: /RECTANGULAR|BARRA/.test(type), opts: opts, type: type, mode: (opts && opts.mitad) ? "normal" : "rect", shape: (/RECTANGULAR|BARRA/.test(type) ? "rect" : /CORAZ/.test(type) ? "heart" : "circle"), basePrice: price, details: details || [], limit: limit, allowPrem: !!allowPrem || !!(opts && opts.prem) };
@@ -1191,7 +1198,7 @@
   const EXTRA_MAR = ["CAMARONES","MEJILLONES","PULPO","ATÚN"];
   function extraPrice(name) { return EXTRA_PRICES[currentPicker.size][EXTRA_MAR.indexOf(name) >= 0 ? 1 : 0]; }
   function extraCost(slot) { return currentPicker && currentPicker.tiered ? (slot.extras || []).reduce(function(s, e) { return s + extraPrice(e); }, 0) : 0; }
-  function optExtra(slot) { let t = 0; if (currentPicker && currentPicker.tiered) { if (slot.mitad) t += MITAD_EXTRA; if (slot.orilla) t += ORILLA[currentPicker.size]; } return t; }
+  function optExtra(slot) { let t = 0; if (currentPicker && currentPicker.tiered) { if (slot.mitad) t += mitadPrecio(); if (slot.orilla) t += ORILLA[currentPicker.size]; } return t; }
   function optTotal() { return slots.reduce(function(a, sl) { return a + optExtra(sl); }, 0); }
   function toggleOrilla(i) { slots[i].orilla = document.getElementById("orilla-" + i).checked; renderPicker(); }
   function extrasTotal() { return slots.reduce(function(s, sl) { return s + extraCost(sl); }, 0); }
@@ -1205,7 +1212,7 @@
       if (!o) { row.style.display = "none"; row.innerHTML = ""; return; }
       row.style.display = "grid"; row.style.gridTemplateColumns = "1fr";
       row.innerHTML = optCaja(0, "Opciones", slots[0], ''
-        + (o.mitad ? '<label class="opt-line"><input type="checkbox" id="mitad-0"' + (slots[0].mitad ? ' checked' : '') + ' onchange="toggleMitad(0)"> Mitad y mitad (+$' + MITAD_EXTRA + ')</label>' : '')
+        + (o.mitad ? '<label class="opt-line"><input type="checkbox" id="mitad-0"' + (slots[0].mitad ? ' checked' : '') + ' onchange="toggleMitad(0)"> Mitad y mitad (+$' + mitadPrecio() + ')</label>' : '')
         + (o.orilla ? '<label class="opt-line"><input type="checkbox" id="orilla-0"' + (slots[0].orilla ? ' checked' : '') + ' onchange="toggleOrilla(0)"> Orilla de queso (+$' + o.orilla + ')</label>' : ''));
       return;
     }
@@ -1216,7 +1223,7 @@
     row.innerHTML = slots.map(function(slot, index) {
       const chips = slot.extras.map(function(e, k) { return '<span class="extra-chip">' + e + ' +$' + extraPrice(e) + ' <button type="button" onclick="removeExtra(' + index + ',' + k + ')">✕</button></span>'; }).join("");
       return optCaja(index, "Pizza " + (index + 1) + " · opciones", slot, ''
-        + (currentPicker.size !== "Chica" ? '<label class="opt-line"><input type="checkbox" id="mitad-' + index + '"' + (slot.mitad ? ' checked' : '') + ' onchange="toggleMitad(' + index + ')"> Mitad y mitad (+$' + MITAD_EXTRA + ')</label>' : '')
+        + (currentPicker.size !== "Chica" ? '<label class="opt-line"><input type="checkbox" id="mitad-' + index + '"' + (slot.mitad ? ' checked' : '') + ' onchange="toggleMitad(' + index + ')"> Mitad y mitad (+$' + mitadPrecio() + ')</label>' : '')
         + '<label class="opt-line"><input type="checkbox" id="orilla-' + index + '"' + (slot.orilla ? ' checked' : '') + ' onchange="toggleOrilla(' + index + ')"> Orilla de queso (+$' + ORILLA[currentPicker.size] + ')</label>'
         + '<select id="extraSel-' + index + '" onchange="addExtra(' + index + ')"><option value="">+ Ingrediente extra</option>'
         + '<optgroup label="Regular +$' + P[0] + ' c/u">' + EXTRA_REG.map(opt).join("") + '</optgroup>'
@@ -1296,7 +1303,7 @@
     let total = currentPicker.basePrice + secTotal() + slots.reduce(function(a, sl) { return a + premExtra(sl); }, 0);
     if (currentPicker.opts && currentPicker.opts.orilla) slots.forEach(function(sl) { if (sl.orilla) total += currentPicker.opts.orilla; });
     if (currentPicker.mode === "normal") {
-      slots.forEach(function(slot) { if (slot.mitad) total += MITAD_EXTRA; });
+      slots.forEach(function(slot) { if (slot.mitad) total += mitadPrecio(); });
     }
     return total;
   }
@@ -1310,7 +1317,7 @@
     if (currentPicker.mode === "normal") {
       slots.forEach(function(slot, index) {
         const label = currentPicker.limit > 1 ? "P" + (index + 1) + ": " : "";
-        if (slot.mitad) parts.push(label + "Mitad +$" + MITAD_EXTRA);
+        if (slot.mitad) parts.push(label + "Mitad +$" + mitadPrecio());
         if (slot.orilla && currentPicker.opts) parts.push(label + "Orilla +$" + currentPicker.opts.orilla);
         if (premExtra(slot)) parts.push(label + "Premium +$" + premExtra(slot));
       });
