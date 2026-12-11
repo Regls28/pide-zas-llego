@@ -1045,7 +1045,7 @@
   function tierPrice(size, r) { return TIER_PRICES[size][r]; }
   function tierName(r) { return TIER_NAMES[r]; }
 
-  const MITAD_EXTRA = 10;            // mitad y mitad cuando el paquete no indica tamaño (Pizza de Corazón)
+  const MITAD_EXTRA = 10;            // mitad y mitad cuando el paquete no indica tamaño
   const MITAD = {Chica:0, Mediana:20, Grande:25, Familiar:30}; // mitad y mitad por tamaño (AJUSTA AQUÍ)
   function mitadPrecio() {
     if (!currentPicker) return MITAD_EXTRA;
@@ -1111,7 +1111,7 @@
     document.getElementById("pickerModal").style.display = "block";
   }
 
-  const PKG_OPTS = {"PAQUETE 2 - SUPER KARY'Z":{mitad:true,orilla:35,tam:"Familiar"}, "PAQUETE 3 - FAMILIAR DE DEDOS":{mitad:true,orilla:0,tam:"Familiar"}, "PAQUETE 4 - PIZZA DE CORAZÓN":{mitad:true,orilla:0,prem:15}};
+  const PKG_OPTS = {"PAQUETE 2 - SUPER KARY'Z":{mitad:true,orilla:35,tam:"Familiar"}, "PAQUETE 3 - FAMILIAR DE DEDOS":{mitad:true,orilla:0,tam:"Familiar"}, "PAQUETE 4 - PIZZA DE CORAZÓN":{mitad:true,orilla:0,prem:15,tam:"Familiar"}};
   function openPickerRect(type, limit, price, details, allowPrem) {
     const opts = PKG_OPTS[type] || null;
     currentPicker = { secs: /RECTANGULAR|BARRA/.test(type), opts: opts, type: type, mode: (opts && opts.mitad) ? "normal" : "rect", shape: (/RECTANGULAR|BARRA/.test(type) ? "rect" : /CORAZ/.test(type) ? "heart" : "circle"), basePrice: price, details: details || [], limit: limit, allowPrem: !!allowPrem || !!(opts && opts.prem) };
