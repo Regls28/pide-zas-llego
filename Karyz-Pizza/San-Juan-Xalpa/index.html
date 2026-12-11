@@ -775,8 +775,8 @@
   // NOMBRES DE LA GALERÍA: el 1º es para galeria-1, el 2º para galeria-2, etc.
   // Deja "" en las fotos que no lleven nombre.
   const GAL_NOMBRES = [
-    "Combinada",   // galeria-1
-    "Pastor Especial",   // galeria-2
+    "Hawaiana Especial",   // galeria-1
+    "Hawaiana Internacional",   // galeria-2
     "Pastor",   // galeria-3
     "Hawaiian Chicken",   // galeria-4
     "Pepperoni",   // galeria-5
@@ -1326,13 +1326,9 @@
     }
     const details = [];
     slots.forEach(function(slot, index) {
-      let desc = currentPicker.limit > 1 ? (currentPicker.mode === "rect" ? "Estación " : "Pizza ") + (index + 1) + ": " : "";
-      desc += slot.mitad ? slot.sabor1 + " / " + slot.sabor2 + " (1/2 y 1/2)" : slot.sabor1;
-      if (slot.mitad) desc += " +$" + MITAD_EXTRA;
-      if (premExtra(slot)) desc += " +$" + premExtra(slot) + " premium";
-      if (currentPicker.secs && secExtra(slot.sabor1)) desc += " +$" + secExtra(slot.sabor1);
-      if (slot.orilla) desc += " + Orilla de queso $" + (currentPicker.tiered ? ORILLA[currentPicker.size] : currentPicker.opts.orilla);
-      if (slot.extras && slot.extras.length) desc += " + extras: " + slot.extras.join(", ") + " (+$" + extraCost(slot) + ")";
+      let desc = slot.mitad ? nombreCorto(slot.sabor1) + " 1/2 " + nombreCorto(slot.sabor2) : nombreCorto(slot.sabor1);
+      if (slot.orilla) desc += " + orilla";
+      if (slot.extras && slot.extras.length) desc += " + extra " + slot.extras.map(nombreCorto).join(", ");
       details.push(desc);
     });
     cart.push({type: currentPicker.type, flavors: details, price: calculatePickerTotal()});
@@ -1340,18 +1336,23 @@
     updateStats();
   }
 
+  // Nombre limpio para el pedido: quita "SENCILLA DE" y pone mayúscula solo al inicio de cada palabra
+  function nombreCorto(n) {
+    return String(n || "").replace(/^SENCILLA DE /, "").toLowerCase().replace(/(^|[\s(\/])(\S)/g, function(m, a, b) { return a + b.toUpperCase(); });
+  }
+
   function closeModal() { document.getElementById("pickerModal").style.display = "none"; }
 
   function addPaquete1() {
     const d = []; let price = 355;
-    [1, 2].forEach(function(n) { if (document.getElementById("p1o" + n).checked) { price += 30; d.push("Pizza " + n + ": Orilla de queso +$30"); } });
+    [1, 2].forEach(function(n) { const o = document.getElementById("p1o" + n).checked; if (o) price += 30; d.push("Hawaiana" + (o ? " + orilla" : "")); });
     addToCartDirect("PAQUETE 1", price, d);
     document.getElementById("p1o1").checked = false; document.getElementById("p1o2").checked = false;
   }
 
   function addSpaghetti() {
     const v = document.querySelector('input[name="spagSalsa"]:checked').value;
-    addToCartDirect("Spaguetti Rojo y Blanco", 150, ["Salsa: " + v]);
+    addToCartDirect("Spaguetti Rojo y Blanco", 150, ["Salsa " + (v === "Rojo" ? "roja" : "blanca")]);
   }
 
   function addBebida(name, price, btn) {
@@ -1365,8 +1366,9 @@
     addToCartDirect(name + " de " + v, price, []);
   }
   function addPaquete3() {
-    const d = ["Pizza Familiar Hawaiana", "Pizza Familiar Azteca", "Refresco de 2 litros de sabor"]; let price = 410;
-    [["p3o1", "Hawaiana"], ["p3o2", "Azteca"]].forEach(function(o) { if (document.getElementById(o[0]).checked) { price += 35; d.push(o[1] + ": Orilla de queso +$35"); } });
+    const d = []; let price = 410;
+    [["p3o1", "Hawaiana"], ["p3o2", "Azteca"]].forEach(function(o) { const c = document.getElementById(o[0]).checked; if (c) price += 35; d.push(o[1] + (c ? " + orilla" : "")); });
+    d.push("Refresco de 2 litros de sabor");
     addToCartDirect("PAQUETE 3 - 2 FAMILIARES", price, d);
     document.getElementById("p3o1").checked = false; document.getElementById("p3o2").checked = false;
   }
@@ -1396,7 +1398,7 @@
       items.innerHTML = '<div class="notice">Tu carrito esta vacio. Agrega una pizza o promocion para continuar.</div>';
     } else {
       items.innerHTML = cart.map(function(item, index) {
-        const detailHtml = item.flavors.map(function(d) { return "<div>- " + d + "</div>"; }).join("");
+        const detailHtml = item.flavors.map(function(d) { return "<div>• " + d + "</div>"; }).join("");
         return '<div class="cart-item"><button class="cart-remove" onclick="removeItem(' + index + ')">X</button><strong>' + item.type + '</strong> <span style="color:var(--oro);">' + money(item.price) + '</span><div style="margin-top:6px;">' + detailHtml + "</div></div>";
       }).join("");
     }
@@ -1565,7 +1567,7 @@
     msg += "----------------\n";
     cart.forEach(function(item) {
       msg += "- " + item.type + " " + money(item.price) + "\n";
-      item.flavors.forEach(function(d) { msg += "  * " + d + "\n"; });
+      item.flavors.forEach(function(d) { msg += "  • " + d + "\n"; });
     });
     msg += "----------------\n";
     msg += "Pago: " + selectedPay + "\n";
