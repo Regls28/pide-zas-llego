@@ -731,7 +731,7 @@
       <a class="hi-tel wa" href="https://wa.me/525534405744" target="_blank" rel="noopener"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> 55-3440-5744</a>
       <a class="hi-tel map" href="https://www.google.com/maps/search/?api=1&query=Av.+Ca%C3%B1averales+191,+Granjas+Coapa,+Tlalpan,+CDMX" target="_blank" rel="noopener">📍 Cómo llegar</a>
     </div>
-    <div class="hi-hor">🕐 Lunes a Domingo · <strong>12:00 PM – 10:30 PM</strong> · <br>💳 Visa y Mastercard · Aceptamos todo tipo de vales de despensa</div>
+    <div class="hi-hor">🕐 Lunes a Domingo · <strong>12:00 PM – 10:30 PM</strong> · Entrega de 30 a 40 min<br>💳 Visa y Mastercard · Aceptamos todo tipo de vales de despensa</div>
   </div>
 </header>
 
@@ -775,8 +775,8 @@
   // NOMBRES DE LA GALERÍA: el 1º es para galeria-1, el 2º para galeria-2, etc.
   // Deja "" en las fotos que no lleven nombre.
   const GAL_NOMBRES = [
-    "Combinada",   // galeria-1
-    "Pastor Especial",   // galeria-2
+    "Hawaiana Especial",   // galeria-1
+    "Hawaiana Internacional",   // galeria-2
     "Pastor",   // galeria-3
     "Hawaiian Chicken",   // galeria-4
     "Pepperoni",   // galeria-5
@@ -838,7 +838,7 @@
 
       <div class="promo-card">
         <div class="promo-head ph-1"><div class="promo-nombre">PAQUETE 1<small>2 Grandes Hawaianas</small></div><div class="promo-precio">$355</div></div>
-        <img class="card-img" src="images/2-hawaianas.png" alt="Paquete 1" onload="this.classList.add('ok')" onerror="this.remove()">
+        <img class="card-img" src="images/galeria-1.webp" alt="Paquete 1" onload="this.classList.add('ok')" onerror="this.remove()">
         <div class="promo-body"><ul>
           <li>2 Pizzas Grandes <strong>Hawaianas</strong></li>
         </ul><label class="opt-line"><input type="checkbox" id="p1o1"> Orilla de queso en Pizza 1 (+$30)</label><label class="opt-line"><input type="checkbox" id="p1o2"> Orilla de queso en Pizza 2 (+$30)</label><button class="order-btn " onclick="addPaquete1()">Agregar al carrito</button></div>
@@ -1010,6 +1010,7 @@
     {n:"HAWAIIAN CHICKEN", i:"Piña, tocino y pollo bañado de BBQ"},
     {n:"PEPPERONI", i:"Pepperoni (hasta 2 ingredientes)"},
     {n:"HAWAIANA INTER.", i:"Jamón, piña, cereza y queso"},
+    {n:"HAWAIANA", i:"Jamón y piña"},
     {n:"HAWAIANA ESPECIAL", i:"Jamón, piña, tocino y queso"},
     {n:"COMBINADA", i:"Jamón, salami, champiñones, pimiento verde, cebolla, chorizo y queso"},
     {n:"CUBANA", i:"Atún, jalapeño, pierna, jitomate, tocino, aguacate y queso"},
@@ -1101,7 +1102,7 @@
     document.getElementById("pickerModal").style.display = "block";
   }
 
-  const PKG_OPTS = {"PAQUETE 2 - FAMILIAR DE DEDOS":{mitad:true,orilla:0,prem:15,tam:"Familiar"}, "PIZZA DE CORAZÓN":{mitad:true,orilla:0,prem:15,tam:"Familiar"}};
+  const PKG_OPTS = {"PAQUETE 2 - FAMILIAR DE DEDOS":{mitad:false,orilla:0,prem:15,tam:"Familiar"}, "PIZZA DE CORAZÓN":{mitad:false,orilla:0,prem:15,tam:"Familiar"}};
   function openPickerRect(type, limit, price, details, allowPrem) {
     const opts = PKG_OPTS[type] || null;
     currentPicker = { secs: /RECTANGULAR|BARRA/.test(type), opts: opts, type: type, mode: (opts && opts.mitad) ? "normal" : "rect", shape: (/RECTANGULAR|BARRA/.test(type) ? "rect" : /CORAZ/.test(type) ? "heart" : "circle"), basePrice: price, details: details || [], limit: limit, allowPrem: !!allowPrem || !!(opts && opts.prem) };
@@ -1209,7 +1210,7 @@
     const row = document.getElementById("extrasRow");
     if (!currentPicker.tiered) {
       const o = currentPicker.opts;
-      if (!o) { row.style.display = "none"; row.innerHTML = ""; return; }
+      if (!o || (!o.mitad && !o.orilla)) { row.style.display = "none"; row.innerHTML = ""; return; }
       row.style.display = "grid"; row.style.gridTemplateColumns = "1fr";
       row.innerHTML = optCaja(0, "Opciones", slots[0], ''
         + (o.mitad ? '<label class="opt-line"><input type="checkbox" id="mitad-0"' + (slots[0].mitad ? ' checked' : '') + ' onchange="toggleMitad(0)"> Mitad y mitad (+$' + mitadPrecio() + ')</label>' : '')
