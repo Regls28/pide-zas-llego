@@ -774,8 +774,8 @@
   // NOMBRES DE LA GALERÍA: el 1º es para galeria-1, el 2º para galeria-2, etc.
   // Deja "" en las fotos que no lleven nombre.
   const GAL_NOMBRES = [
-    "Combinada",   // galeria-1
-    "Pastor Especial",   // galeria-2
+    "Hawaiana Especial",   // galeria-1
+    "Hawaiana Internacional",   // galeria-2
     "Pastor",   // galeria-3
     "Hawaiian Chicken",   // galeria-4
     "Pepperoni",   // galeria-5
@@ -837,20 +837,20 @@
 
       <div class="promo-card">
         <div class="promo-head ph-1"><div class="promo-nombre">PAQUETE 1<small>2 Grandes Hawaianas</small></div><div class="promo-precio">$355</div></div>
-        <img class="card-img" src="images/2-hawaianas.png" alt="Paquete 1" onload="this.classList.add('ok')" onerror="this.remove()">
+        <img class="card-img" src="images/galeria-1.webp" alt="Paquete 1" onload="this.classList.add('ok')" onerror="this.remove()">
         <div class="promo-body"><ul>
           <li>2 Pizzas Grandes <strong>Hawaianas</strong></li>
         </ul><label class="opt-line"><input type="checkbox" id="p1o1"> Orilla de queso en Pizza 1 (+$30)</label><label class="opt-line"><input type="checkbox" id="p1o2"> Orilla de queso en Pizza 2 (+$30)</label><button class="order-btn " onclick="addPaquete1()">Agregar al carrito</button></div>
       </div>
 
       <div class="promo-card">
-        <div class="promo-head ph-2"><div class="promo-nombre">PAQUETE 2<small>Super Kary'z</small></div><div class="promo-precio">$270</div></div>
+        <div class="promo-head ph-2"><div class="promo-nombre">PAQUETE 2<small>Super Kary'z</small></div><div class="promo-precio">$315</div></div>
         <img class="card-img" src="images/galeria-11.webp" alt="Paquete 2" onload="this.classList.add('ok')" onerror="this.remove()">
         <div class="promo-body"><ul>
           <li>1 Pizza Familiar <strong>a tu gusto</strong></li>
           <li>+ Coca-Cola de 1 litro</li>
           <li><em>Excepto Premium y Mariscos</em></li>
-        </ul><button class="order-btn " onclick="openPickerRect(&quot;PAQUETE 2 - SUPER KARY'Z&quot;, 1, 270, [&quot;1 Pizza Familiar a su gusto&quot;, &quot;Coca-Cola de 1 litro&quot;])">Elegir sabor</button></div>
+        </ul><button class="order-btn " onclick="openPickerRect(&quot;PAQUETE 2 - SUPER KARY'Z&quot;, 1, 315, [&quot;1 Pizza Familiar a su gusto&quot;, &quot;Coca-Cola de 1 litro&quot;])">Elegir sabor</button></div>
       </div>
 
       <div class="promo-card">
@@ -1007,6 +1007,7 @@
     {n:"HAWAIIAN CHICKEN", i:"Piña, tocino y pollo bañado de BBQ"},
     {n:"PEPPERONI", i:"Pepperoni (hasta 2 ingredientes)"},
     {n:"HAWAIANA INTER.", i:"Jamón, piña, cereza y queso"},
+    {n:"HAWAIANA", i:"Jamón y piña"},
     {n:"HAWAIANA ESPECIAL", i:"Jamón, piña, tocino y queso"},
     {n:"COMBINADA", i:"Jamón, salami, champiñones, pimiento verde, cebolla, chorizo y queso"},
     {n:"CUBANA", i:"Atún, jalapeño, pierna, jitomate, tocino, aguacate y queso"},
@@ -1337,7 +1338,7 @@
 
   // Nombre limpio para el pedido: quita "SENCILLA DE" y pone mayúscula solo al inicio de cada palabra
   function nombreCorto(n) {
-    return String(n || "").replace(/^SENCILLA DE /, "").toLowerCase().replace(/(^|[\s(\/])(\S)/g, function(m, a, b) { return a + b.toUpperCase(); });
+    return String(n || "").replace(/^SENCILLA DE /, "").toLowerCase().replace(/(^|[\s(\/])(\S)/g, function(m, a, b) { return a + b.toUpperCase(); }).replace(/\bBbq\b/g, "BBQ");
   }
 
   function closeModal() { document.getElementById("pickerModal").style.display = "none"; }
