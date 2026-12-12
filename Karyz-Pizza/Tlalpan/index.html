@@ -777,8 +777,8 @@
   // NOMBRES DE LA GALERÍA: el 1º es para galeria-1, el 2º para galeria-2, etc.
   // Deja "" en las fotos que no lleven nombre.
   const GAL_NOMBRES = [
-    "Combinada",   // galeria-1
-    "Pastor Especial",   // galeria-2
+    "Hawaiana Especial",   // galeria-1
+    "Hawaiana Internacional",   // galeria-2
     "Pastor",   // galeria-3
     "Hawaiian Chicken",   // galeria-4
     "Pepperoni",   // galeria-5
@@ -840,7 +840,7 @@
 
       <div class="promo-card">
         <div class="promo-head ph-1"><div class="promo-nombre">PAQUETE 1<small>2 Grandes Hawaianas</small></div><div class="promo-precio">$355</div></div>
-        <img class="card-img" src="images/2-hawaianas.png" alt="Paquete 1" onload="this.classList.add('ok')" onerror="this.remove()">
+        <img class="card-img" src="images/galeria-1.webp" alt="Paquete 1" onload="this.classList.add('ok')" onerror="this.remove()">
         <div class="promo-body"><ul>
           <li>2 Pizzas Grandes <strong>Hawaianas</strong></li>
         </ul><label class="opt-line"><input type="checkbox" id="p1o1"> Orilla de queso en Pizza 1 (+$30)</label><label class="opt-line"><input type="checkbox" id="p1o2"> Orilla de queso en Pizza 2 (+$30)</label><button class="order-btn " onclick="addPaquete1()">Agregar al carrito</button></div>
@@ -1011,6 +1011,7 @@
     {n:"HAWAIIAN CHICKEN", i:"Piña, tocino y pollo bañado de BBQ"},
     {n:"PEPPERONI", i:"Pepperoni (hasta 2 ingredientes)"},
     {n:"HAWAIANA INTER.", i:"Jamón, piña, cereza y queso"},
+    {n:"HAWAIANA", i:"Jamón y piña"},
     {n:"HAWAIANA ESPECIAL", i:"Jamón, piña, tocino y queso"},
     {n:"COMBINADA", i:"Jamón, salami, champiñones, pimiento verde, cebolla, chorizo y queso"},
     {n:"CUBANA", i:"Atún, jalapeño, pierna, jitomate, tocino, aguacate y queso"},
@@ -1111,7 +1112,7 @@
     document.getElementById("pickerModal").style.display = "block";
   }
 
-  const PKG_OPTS = {"PAQUETE 2 - SUPER KARY'Z":{mitad:true,orilla:35,tam:"Familiar"}, "PAQUETE 3 - FAMILIAR DE DEDOS":{mitad:true,orilla:0,tam:"Familiar"}, "PAQUETE 4 - PIZZA DE CORAZÓN":{mitad:true,orilla:0,prem:15,tam:"Familiar"}};
+  const PKG_OPTS = {"PAQUETE 2 - SUPER KARY'Z":{mitad:false,orilla:35,tam:"Familiar"}, "PAQUETE 3 - FAMILIAR DE DEDOS":{mitad:false,orilla:0,tam:"Familiar"}, "PAQUETE 4 - PIZZA DE CORAZÓN":{mitad:false,orilla:0,prem:15,tam:"Familiar"}};
   function openPickerRect(type, limit, price, details, allowPrem) {
     const opts = PKG_OPTS[type] || null;
     currentPicker = { secs: /RECTANGULAR|BARRA/.test(type), opts: opts, type: type, mode: (opts && opts.mitad) ? "normal" : "rect", shape: (/RECTANGULAR|BARRA/.test(type) ? "rect" : /CORAZ/.test(type) ? "heart" : "circle"), basePrice: price, details: details || [], limit: limit, allowPrem: !!allowPrem || !!(opts && opts.prem) };
@@ -1219,7 +1220,7 @@
     const row = document.getElementById("extrasRow");
     if (!currentPicker.tiered) {
       const o = currentPicker.opts;
-      if (!o) { row.style.display = "none"; row.innerHTML = ""; return; }
+      if (!o || (!o.mitad && !o.orilla)) { row.style.display = "none"; row.innerHTML = ""; return; }
       row.style.display = "grid"; row.style.gridTemplateColumns = "1fr";
       row.innerHTML = optCaja(0, "Opciones", slots[0], ''
         + (o.mitad ? '<label class="opt-line"><input type="checkbox" id="mitad-0"' + (slots[0].mitad ? ' checked' : '') + ' onchange="toggleMitad(0)"> Mitad y mitad (+$' + mitadPrecio() + ')</label>' : '')
@@ -1355,7 +1356,7 @@
 
   // Nombre limpio para el pedido: quita "SENCILLA DE" y pone mayúscula solo al inicio de cada palabra
   function nombreCorto(n) {
-    return String(n || "").replace(/^SENCILLA DE /, "").toLowerCase().replace(/(^|[\s(\/])(\S)/g, function(m, a, b) { return a + b.toUpperCase(); });
+    return String(n || "").replace(/^SENCILLA DE /, "").toLowerCase().replace(/(^|[\s(\/])(\S)/g, function(m, a, b) { return a + b.toUpperCase(); }).replace(/\bBbq\b/g, "BBQ");
   }
 
   function closeModal() { document.getElementById("pickerModal").style.display = "none"; }
